@@ -445,6 +445,36 @@
         #tbBack { display:none; position:fixed; left:0; right:0; top:0; height:48px; z-index:49; background:linear-gradient(180deg, rgba(12,18,28,.9), rgba(12,18,28,.8)); border-bottom:1px solid rgba(75,85,99,.35); pointer-events:none; }
         #tbBack.on { display:block; }
     </style>
+<style>
+.hero-btns{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:1.4rem}
+.hero-btn{--g:linear-gradient(to bottom,#555,#111);--glow:#fff;width:180px;height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:var(--g);color:#fff;font:bold .92rem/1 inherit;font-family:inherit;text-shadow:0 0 3px #000,0 1px 2px #000;cursor:pointer;transition:box-shadow .25s ease,filter .25s ease,border-color .25s ease}
+.hero-btn:hover,.hero-btn:focus-visible{outline:none;filter:brightness(1.15);border-color:#fff;box-shadow:var(--glow)}
+.hero-honor{--g:linear-gradient(to bottom,#e11d2e,#0a0a0a);--glow:0 0 6px #ff1e2d,0 0 16px #ff1e2d,0 0 34px rgba(255,30,45,.65),0 0 60px rgba(0,0,0,.9)}
+.hero-glory{--g:linear-gradient(to bottom,#0057b7 0%,#3d8bea 35%,#ffe561 68%,#ffdf00 100%);--glow:0 0 8px #2aa0ff,0 0 18px #ffdf00,0 0 36px rgba(255,223,0,.6),0 0 60px rgba(42,160,255,.5)}
+.hero-alert{--g:linear-gradient(to bottom,#ff9a1f,#d1202f);--glow:0 0 8px #ff8a00,0 0 20px #ff3b1f,0 0 38px rgba(255,59,31,.6)}
+@media (max-width:700px){.hero-btns{flex-direction:column;align-items:center;gap:12px}.hero-btn{width:min(320px,100%);height:42px;font-size:1rem}}
+@media (prefers-reduced-motion:reduce){.hero-btn{transition:none}}
+@media (min-width:701px){footer.site-footer{padding-top:calc(2.2rem - 16px)}.hero-btns{margin-bottom:calc(1.4rem + 16px)}}
+#topbar .hero-btns-top{display:inline-flex;align-items:center;gap:10px;margin:0 12px;flex-wrap:nowrap}
+#topbar .hero-btns-top .hero-btn{width:auto;min-width:130px;height:28px;padding:0 12px;font-size:.85rem}
+@media (max-width:1200px){#topbar{flex-wrap:wrap;height:auto;padding:6px 12px;gap:6px}}
+#topbar .hero-btns-top .hero-btn{background:var(--g) !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important;text-shadow:0 0 3px #000,0 1px 2px #000 !important;border-radius:12px !important;box-shadow:none}
+#topbar .hero-btns-top .hero-btn:hover,#topbar .hero-btns-top .hero-btn:focus-visible{filter:brightness(1.15) !important;border-color:#fff !important;box-shadow:var(--glow) !important}
+dialog.pt-modal{border:0;padding:0;border-radius:12px;background:#0d1117;color:#fff;max-width:none;max-height:none}
+dialog.pt-modal[open]{display:flex;flex-direction:column}
+dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #30363d}
+.pt-head a{color:#ffdf00;text-decoration:none}
+.pt-x{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:1rem}
+.pt-x:hover{border-color:#fff}
+#honorModal{width:100vw;height:100vh;border-radius:0;background:#000}
+#honorModal .pt-x{position:absolute;top:14px;right:14px;z-index:2}
+#honorVideo{flex:1;min-height:0;width:100%;height:100%;object-fit:contain;background:#000}
+#gloryModal{width:100vw;height:100vh;border-radius:0;background:#000}
+#gloryVideo{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#alertModal{width:min(1100px,94vw);height:88vh}
+#alertFrame{flex:1;width:100%;border:0;background:#fff}
+</style>
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -471,6 +501,11 @@
     <div id="tbBack"></div>
     <div id="topbar">
         <span id="tbInfo"><span id="tbDt"></span> <svg id="tbFlag" width="22" height="15" viewBox="0 0 22 15" aria-hidden="true"><defs><clipPath id="flagClip"><rect width="22" height="15" rx="2.2"/></clipPath></defs><g clip-path="url(#flagClip)"><rect width="22" height="7.5" fill="#0057b7"/><rect y="7.5" width="22" height="7.5" fill="#ffd700"/></g><rect width="22" height="15" rx="2.2" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".6"/></svg> <span id="tbCityN"></span></span>
+        <div class="hero-btns hero-btns-top" role="group" aria-label="Патріотичні кнопки">
+            <button type="button" class="hero-btn hero-honor">Шана Героям</button>
+            <button type="button" class="hero-btn hero-glory">Слава Героям</button>
+            <button type="button" class="hero-btn hero-alert">Тривога в Україні</button>
+        </div>
         <div class="tb-center">
             <button type="button" id="atmoBtn">Атмосфера: вимк.</button>
             <select id="seasonSel" title="Сезон звуків (для тесту)"><option value="auto">Сезон: авто</option><option value="autumn">Осінь</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Літо</option></select>
@@ -623,7 +658,12 @@
         </div>
     </div>
 
-    <footer id="siteFooter">Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2026<br><a id="footMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></footer>
+    <footer id="siteFooter">
+<div class="hero-btns" role="group" aria-label="Патріотичні кнопки" style="margin-bottom: 14px;">
+    <button type="button" id="honorBtn" class="hero-btn hero-honor">Шана Героям</button>
+    <button type="button" id="gloryBtn" class="hero-btn hero-glory">Слава Героям</button>
+    <button type="button" id="alertBtn" class="hero-btn hero-alert">Тривога в Україні</button>
+</div>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2026<br><a id="footMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></footer>
     <div id="avatar"><canvas id="avCanvas"></canvas><span id="avLabel"></span></div>
 
     <script>
@@ -2155,5 +2195,143 @@
         if (PENDING_SEARCH) searchCity(PENDING_SEARCH).then(function (ok) { if (!ok) loadWeatherData('резервне завантаження: пошук міста з адреси не дав результату'); });
         else loadWeatherData('первинне завантаження сторінки');
     </script>
+<dialog id="honorModal" class="pt-modal" aria-label="Хвилина мовчання">
+    <button type="button" class="pt-x" data-close="honorModal" aria-label="Закрити">✕</button>
+    <video id="honorVideo" playsinline disablepictureinpicture></video>
+</dialog>
+<dialog id="gloryModal" class="pt-modal" aria-label="Слава Героям">
+    <div class="pt-head"><strong>Слава Героям</strong><button type="button" class="pt-x" data-close="gloryModal">✕</button></div>
+    <video id="gloryVideo" playsinline disablepictureinpicture></video>
+</dialog>
+<dialog id="alertModal" class="pt-modal" aria-label="Тривога в Україні">
+    <div class="pt-head"><strong>Тривога в Україні</strong><span><a href="https://alerts.in.ua" target="_blank" rel="noopener">Відкрити на alerts.in.ua ↗</a> <button type="button" class="pt-x" data-close="alertModal">Згорнути</button></span></div>
+    <iframe id="alertFrame" title="Мапа тривог alerts.in.ua" loading="lazy" referrerpolicy="no-referrer"></iframe>
+</dialog>
+<script>
+/*
+ * UAFilter-UI: кнопки футера (Шана Героям / Слава Героям / Тривога в Україні)
+ * Журнал змін (нові записи додаються зверху):
+ * v2.1.15 | 2026-10-13 20:35 | Розробник: Афтіпа Марко Оцтович | вікно версії: невидимий місток між значком і вікном, затримка зникнення 700/500 мс (раніше 120 мс) — тепер можна клікнути пошту; маркери VERSION_POPUP_KEEP/HIDE
+ * v2.1.14 | 2026-10-13 12:00 | Розробник: Афтіпа Марко Оцтович | кнопка «BanderiZZation!» (другий ряд, активне лого banderlogo.png, вікно з описом), усі спливаючі вікна з'являються/зникають 1,2 с, верхнє вікно версії: розробник і пошта; маркери BANDER_*
+ * v2.1.13 | 2026-10-11 16:23 | Розробник: Афтіпа Марко Оцтович | друга позначка версії сторінки у верхньому правому куті шапки (не закріплена), вікно версії у стилі сайту; маркери VERSION_POPUP_* з назвою позначки
+ * v2.1.12 | 2026-10-11 09:32 | Розробник: Афтіпа Марко Оцтович | вікно версії сторінки у стилі сайту замість браузерної підказки title (темне скло ~69%, синьо-жовтий неон, дата 11.10.2026 · 09:32), маркери VERSION_POPUP_*
+ * v2.1.11 | 2026-10-10 23:01 | Розробник: Афтіпа Марко Оцтович | кнопка «Weather in Ukraine» (лого, зелений неон, вікно з описом через 0,75 с, нова вкладка), кнопки ряду по 300 px, колонка на телефонах, маркери WEATHER_*
+ * v2.1.10 | 2026-10-09 00:40 | Розробник: Афтіпа Марко Оцтович | демо-відео грають лише в зоні видимості (IntersectionObserver, маркери DEMO_*)
+ * v2.1.9 | 2026-10-06 11:30 | Розробник: Афтіпа Марко Оцтович | фон-прапор у 3 рази повільніше (FLAG_SPEED), верхні 20% переходять у фон сайту (маска-градієнт), прибрано верхню межу футера
+ * v2.1.8 | 2026-10-06 10:57 | Розробник: Афтіпа Марко Оцтович | бейдж і вікно «Що нового» повернуто до v2.0 (версія розширення, скасовано частину v2.1.7); у футері додано напис версії сторінки
+ * v2.1.7 | 2026-10-06 10:34 | Розробник: Афтіпа Марко Оцтович | версія сайту v2.1: бейдж, вікно «Що нового» (статичне й динамічне), перевірка бейджа в JS
+ * v2.1.6 | 2026-10-06 10:25 | Розробник: Афтіпа Марко Оцтович | «Слава Героям»: плеєр без керування (без паузи/перемотки), заблоковано меню правої кнопки на обох відео
+ * v2.1.5 | 2026-10-06 10:20 | Розробник: Афтіпа Марко Оцтович | додано шапку файлу та журнал змін
+ * v2.1.4 | 2026-10-06 10:15 | Розробник: Афтіпа Марко Оцтович | прибрано тестову заставку «Хвилина мовчання»; при помилці відео вікно закривається
+ * v2.1.3 | 2026-10-06 08:35 | Розробник: Афтіпа Марко Оцтович | діагностика помилок відео: код MediaError + адреса
+ * v2.1.2 | 2026-10-06 07:23 | Розробник: Афтіпа Марко Оцтович | вікно «Слава Героям» на всю сторінку + автозакриття
+ * v2.1.1 | 2026-10-06 05:36 | Розробник: Афтіпа Марко Оцтович | прибрано метроном
+ * v2.1.0 | 2026-10-06 05:22 | Розробник: Афтіпа Марко Оцтович | перша версія: кнопки, три вікна, приглушення оточення
+ */
+(() => {
+  'use strict';
+  const CFG = {
+    HONOR_SRC: 'https://antiruskontrol.github.io/antirus-control/media/minute-silence.mp4',
+    GLORY_SRC: 'https://antiruskontrol.github.io/antirus-control/media/slava-heroyam.mp4',
+    ALERTS_SRC: 'https://alerts.in.ua/',
+    DUCK_LEVEL: 0.33,          // рівень оточення під час ролика (1 = без приглушення)
+    DUCK_MS: 800,              // тривалість плавного приглушення/повернення
+    FLAG_SPEED: 1 / 3          // швидкість фону-прапора: 1/3 = у 3 рази повільніше (1 = звичайна)
+  };
+  const $ = id => document.getElementById(id);
+  const dbg = (marker, text) => console.log('[UAFilter-UI] маркер: ' + marker + ' → ' + text);
+  const ERR = {1: 'перервано', 2: 'мережа', 3: 'помилка декодування (кодек/файл пошкоджено)', 4: 'формат не підтримується або файл не знайдено'};
+  const vErr = v => { const e = v.error; return 'код ' + (e ? e.code + ' — ' + (ERR[e.code] || '?') : '?') + (e && e.message ? ' | ' + e.message : '') + ' | адреса: ' + v.currentSrc; };
+
+  // ---- демо-відео: грає лише в зоні видимості (економія трафіку, краще LCP)
+  const demoVideos = document.querySelectorAll('.uafilter-video-card video');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      const v = en.target, name = v.getAttribute('src');
+      if (en.isIntersecting) {
+        v.play().then(() => dbg('DEMO_PLAY:' + name, 'відео у зоні видимості — відтворюється'))
+                .catch(e => dbg('DEMO_PLAY_REJECT:' + name, e.name + ' — автоплей заблоковано браузером'));
+      } else { v.pause(); dbg('DEMO_PAUSE:' + name, 'відео поза екраном — пауза'); }
+    }), { threshold: 0.25 });
+    demoVideos.forEach(v => io.observe(v));
+    dbg('DEMO_OBSERVER_ON', 'спостерігач запущено, відео: ' + demoVideos.length);
+  } else {
+    demoVideos.forEach(v => v.play().catch(() => {}));
+    dbg('DEMO_OBSERVER_OFF', 'IntersectionObserver недоступний — відео запущено одразу');
+  }
+
+  // ---- приглушення оточення (masterGain із вашого звукового блоку)
+  function rampMaster(to, marker) {
+    try {
+      if (typeof masterGain === 'undefined' || !masterGain || !audioCtx) {
+        dbg(marker, 'оточення не запущене (masterGain відсутній) — приглушення пропущено');
+        return;
+      }
+      const g = masterGain.gain, t = audioCtx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(to, t + CFG.DUCK_MS / 1000);
+      dbg(marker, 'masterGain → ' + to);
+    } catch (e) { dbg(marker + '_ERR', e.message); }
+  }
+  // затримка 60 мс: глобальний клік може саме вмикати атмосферу (turnSoundOn)
+  const duck = why => setTimeout(() => { if (typeof isEnabled !== 'undefined' && isEnabled) rampMaster(CFG.DUCK_LEVEL, 'DUCK_ON:' + why); else dbg('DUCK_SKIP:' + why, 'атмосфера вимкнена'); }, 60);
+  const unduck = why => rampMaster((typeof isEnabled !== 'undefined' && isEnabled) ? 1 : 0, 'DUCK_OFF:' + why);
+
+  // ---- фонове відео прапора: уповільнення
+  const flagBg = document.querySelector('.footer-bg');
+  if (flagBg) {
+    const slow = why => { flagBg.defaultPlaybackRate = CFG.FLAG_SPEED; flagBg.playbackRate = CFG.FLAG_SPEED; dbg('FLAG_SPEED:' + why, 'швидкість фону-прапора ×' + CFG.FLAG_SPEED.toFixed(2)); };
+    flagBg.addEventListener('loadedmetadata', () => slow('loadedmetadata'));
+    if (flagBg.readyState >= 1) slow('already-loaded');
+  }
+
+  // ---- спільне керування вікнами
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).close()));
+  ['gloryModal', 'alertModal'].forEach(id => $(id)?.addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); }));
+
+  // ---- 1. Шана Героям
+  const honor = $('honorModal'), hv = $('honorVideo');
+  $('honorBtn').addEventListener('click', () => {
+    dbg('HONOR_CLICK', 'клік по «Шана Героям»');
+    hv.hidden = false;
+    honor.showModal(); duck('honor');
+    hv.src = CFG.HONOR_SRC; hv.currentTime = 0;
+    hv.play().catch(e => dbg('HONOR_PLAY_REJECT', e.name));
+  });
+  hv.addEventListener('ended', () => { dbg('HONOR_ENDED', 'ролик завершено — закриваємо вікно'); honor.close(); });
+  hv.addEventListener('error', () => { if (!(honor.open && hv.getAttribute('src'))) return; dbg('HONOR_VIDEO_ERROR', vErr(hv) + ' — вікно закрито'); honor.close(); });
+  honor.addEventListener('close', () => {
+    hv.pause(); hv.removeAttribute('src'); hv.load();
+    unduck('honor');
+    dbg('HONOR_CLOSE', 'вікно закрито, сайт без змін');
+  });
+
+  // ---- 2. Слава Героям
+  const glory = $('gloryModal'), gv = $('gloryVideo');
+  [hv, gv].forEach(v => v.addEventListener('contextmenu', e => { e.preventDefault(); dbg('VIDEO_CONTEXTMENU_BLOCKED', 'меню правої кнопки заблоковано — через нього вмикається керування відео'); }));
+  $('gloryBtn').addEventListener('click', () => {
+    dbg('GLORY_CLICK', 'клік по «Слава Героям»');
+    glory.showModal(); duck('glory');
+    gv.src = CFG.GLORY_SRC;
+    gv.play().catch(e => dbg('GLORY_PLAY_REJECT', e.name));
+  });
+  gv.addEventListener('error', () => { if (glory.open && gv.getAttribute('src')) dbg('GLORY_VIDEO_ERROR', vErr(gv)); });
+  gv.addEventListener('ended', () => { dbg('GLORY_ENDED', 'відео завершено — згортаємо вікно'); glory.close(); });
+  glory.addEventListener('close', () => { gv.pause(); gv.removeAttribute('src'); gv.load(); unduck('glory'); dbg('GLORY_CLOSE', 'вікно закрито'); });
+
+  // ---- 3. Тривога в Україні
+  const alertM = $('alertModal'), frame = $('alertFrame');
+  $('alertBtn').addEventListener('click', () => {
+    dbg('ALERT_CLICK', 'клік по «Тривога в Україні»');
+    if (!frame.getAttribute('src')) { frame.src = CFG.ALERTS_SRC; dbg('ALERT_IFRAME_LOAD', CFG.ALERTS_SRC); }
+    alertM.showModal();
+  });
+  alertM.addEventListener('close', () => dbg('ALERT_CLOSE', 'вікно згорнуто, сторінка не змінювалась'));
+  document.querySelectorAll('.hero-btns-top .hero-honor').forEach(b => b.addEventListener('click', () => honorBtn?.click()));
+  document.querySelectorAll('.hero-btns-top .hero-glory').forEach(b => b.addEventListener('click', () => gloryBtn?.click()));
+  document.querySelectorAll('.hero-btns-top .hero-alert').forEach(b => b.addEventListener('click', () => alertBtn?.click()));
+})();
+</script>
 </body>
 </html>
