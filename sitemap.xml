@@ -8,7 +8,7 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://antiruskontrol.github.io/WeatherInUkraine/weather-logo.png</image:loc>
-      <image:title>WeatherInUkraine — порівняння погоди по містах України</image:title>
+      <image:title>WeatherInUkraine — порівняння погоди по днях в містах України</image:title>
     </image:image>      
   </url>
 </urlset>
