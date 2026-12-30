@@ -1,0 +1,2542 @@
+<!--
+===================================================================
+Версія:       1.8.0 (WeatherScope Pro)
+Дата, час:    2026-10-16 13:33
+Розробник:    Афтіпа Марко Оцтович
+-------------------------------------------------------------------
+Зміни 1.8.0 відносно 1.7.4 (небо за часом доби):
+ 1. ФОН САЙТУ (з паралаксом) відображає реальні кольори доби за ВИСОТОЮ СОНЦЯ в місті КОРИСТУВАЧА (SKY_SOURCE = 'user';
+    'city' - за містом на графіку): ніч - темно-синій; ранкові/вечірні сутінки - глибокий індиго, НЕОНОВО-ПУРПУРОВИЙ,
+    неонова малина, помаранчевий, бурштиновий, теплий жовтий; день - світло-блакитний. Дата враховується автоматично.
+    Колір неба змінюється плавно (~3 с) і перераховується кожні 30 с.
+ 2. Погода користувача трохи змінює палітру (SKY_WEATHER_MIX): хмарно - менше насиченості й темніше; дощ - сіро-синій;
+    гроза - темніше з фіолетовим; сніг - світліше й холодніше.
+ 3. Варіант А: текст лишається білим; під небом додається затемнювальна підкладка так, щоб яскравість фону не
+    перевищувала SKY_MAX_LUM = 0,25 (темні фази - без підкладки, яскравий день - підкладка до ~40%).
+ 4. Паралакс-плями беруть колір горизонту поточного неба. SKY_ON = false повертає старе тло (колір за погодою).
+ 5. Тест: параметр ?sky=ГГ:ХХ у посиланні або SKY_TEST(година) у консолі; ?skydemo=1 - доба за ~30 с.
+ 6. Приклеєна верхня панель: підкладка тепер окремий елемент #tbBack (замість ::before), щоб гарантовано не перекривати
+    кнопки "Атмосфера / Сезон / громові"; дебаг-принт topbar показує розміри й видимість центральних кнопок.
+ 7. Дебаг-принти sky: висота сонця, фаза, кольори, підкладка, поправка погоди. Назва файлу: index_v1.8.0_2026-10-16.html.
+
+Зміни 1.7.4 відносно 1.7.3 (злиття зір з v1.6.9):
+ 1. До лінії v1.7.x додано зорі вночі й затемнення фону віджета з окремої збірки v1.6.9 (код перенесено без змін):
+    STAR_COUNT_DESKTOP = 50 / STAR_COUNT_MOBILE = 25 (вузькі екрани < 600 px), STAR_BIG = 6 зірок з іскрою-хрестиком,
+    мерехтіння (період 2-6 с, STAR_MIN_A = 0,25), спалахи кожні 5-10 с, фон віджета вночі при ясному небі темнішає
+    (STAR_DARK = 0,38). Видимість залежить від хмарності (ясно 100%, мінлива 60%, хмарно 20%, туман 10%, опади/гроза 0),
+    поява й зникнення плавні (STAR_FADE_S = 2,5 с); лише вночі за реальним положенням сонця для ОБРАНОГО міста.
+    Зорі й затемнення лежать ПІД місяцем і хмарами; поза екраном (IntersectionObserver) не малюються.
+    Дебаг-принти з міткою "stars".
+ 2. Усе з v1.7.3 збережено: приклеєна панель, різноманіття птахів, матове скло, друге лого, ефекти екрана, звуки за погодою.
+ 3. Назва файлу: index_v1.7.4_2026-10-15.html.
+
+Зміни 1.7.3 відносно 1.7.2:
+ 1. Верхня панель ПРИКЛЕЄНА: завжди на екрані, не зникає при прокрутці (TOPBAR_PIN = true; false повертає зникання).
+    Під панеллю напівпрозора темна підкладка без backdrop-filter (щоб текст сторінки не накладався на дату й кнопки
+    і не повертати гальмування). Вікно версії більше не закривається від прокрутки.
+ 2. "Липкий" рядок "Підказка / Скинути масштаб" прикріплюється нижче панелі (відступ 58 px замість 10 px).
+ 3. РІЗНОМАНІТТЯ ПТАХІВ: шість видів (горобець, синиця, зарянка, припутень, ластівка, дятел); дрізда, зозулі
+    й ворони немає. За сезонами: весна - зарянка, синиця, горобець, припутень, дятел; літо - ластівка, горобець,
+    припутень, зарянка, синиця; осінь - синиця, горобець, припутень, зарянка, дятел; ЗИМА - птахів немає.
+    Кожен виклик трохи інший (висота, швидкість, кількість нот), різна панорама й відстань (гучність і приглушення),
+    той самий вид не повторюється двічі поспіль. Умови без змін: вдень, коли сонячно, без опадів і сильного вітру.
+ 4. Дебаг-принти audio: вид птаха, панорама, відстань, густота; topbar: приклеєну панель показано.
+ 5. Назва файлу: index_v1.7.3_2026-10-15.html.
+
+Зміни 1.7.2 відносно 1.7.1:
+ 1. Під вікнами (версії, підказки, меню лого) більше не проступає текст інтерфейсу: додано окремий шар
+    "матового скла" (.ww-glass) під фоном вікна - повна непрозорість, розмиття WIN_GLASS_BLUR = 16 px і напівтемна
+    підкладка WIN_GLASS_TINT = 0,5. Причина: прозорість 69% стояла на тому самому елементі, що й розмиття, і 31%
+    нерозмитої сторінки лишалось видно. Вигляд самого вікна (прозорість 69% з диханням, неон, хвилі) не змінено.
+    Нюанс: у першу секунду повільної появи вікна скло ще не діє.
+ 2. Прибрано backdrop-filter із .ww-bg (його замінило окреме скло).
+ 3. Favicon виправлено користувачем окремо - у цій збірці не змінювався.
+ 4. Назва файлу: index_v1.7.2_2026-10-13.html.
+
+Зміни 1.7.1 відносно 1.7.0:
+ 1. Вікно версії спливає при НАВЕДЕННІ на напис версії (без кліку); закривається, коли курсор залишив кнопку,
+    вікно версії та меню лого (затримка 0,45 с). На сенсорних екранах - по дотику (перемикач).
+ 2. У вікні версії - підпис "Наші проєкти" і ДРУГЕ активне лого BanderiZZation поряд з лого Antirus-Control:
+    при наведенні одразу спливає меню (опис + "Перейти на сайт"), клік - миттєвий перехід на
+    https://antiruskontrol.github.io/BanderiZZation/index.html (нова вкладка); сяйво кругле, колір LOGO2_NEON.
+    На сенсорних екранах: перший дотик - меню, другий - перехід. Меню двох лого не показуються одночасно.
+ 3. Код двох лого - спільний механізм (масив LOGOS). Зображення BanderiZZation вбудовано (LOGO2_URL); поки це версія з
+    JPG (шахівницю прибрано порогом), її можна замінити на справжній PNG з прозорістю однією константою.
+ 4. Назва файлу: index_v1.7.1_2026-10-13.html.
+
+Зміни 1.7.0 відносно 1.6.8:
+ УВАГА: збірка зроблена на v1.6.8. Зорі вночі й затемнення фону віджета (v1.6.9, збиралась в іншій розмові)
+ сюди НЕ входять - їх треба злити з файлом v1.6.9.
+ 1. ЗВУКИ за реальною погодою на локації користувача (місто користувача, як в аватарці, не вибране на графіку):
+    - дощ лише коли зараз дощ/злива/мряка (гучність за інтенсивністю); без опадів дощу немає;
+    - грім і спалахи лише при грозі (коди 95-99), приблизно кожні 12-60 с;
+    - сніг: без шуму дощу, приглушений м'який вітер; туман: приглушення;
+    - вітер: гучність і тембр за швидкістю вітру (м/с);
+    - птахи: ВДЕНЬ, коли СОНЯЧНО (код 0-2), без опадів і сильного вітру, у весну/літо/осінь, ВЗИМКУ - ніколи
+      (густота: весна 1, літо 0,8, осінь 0,5);
+    - цвіркуни: тепла (від 12 °C) безвітряна ніч без опадів, окрім зими;
+    - сезон (авто/вручну) впливає лише на густоту птахів і цвіркунів; зміни звуку плавні (~3 с).
+ 2. ЕФЕКТИ НА ЕКРАНІ за погодою користувача: дощ (косі смуги + краплі на склі, що стікають) з прозорістю 10%
+    (SCREEN_RAIN_OPACITY) і сніг (сніжинки, що хитаються) з прозорістю 20% (SCREEN_SNOW_OPACITY); прозорість
+    масштабується з інтенсивністю опадів (максимум = задане значення). Легке полотно (SCREEN_FX_SCALE = 0,5,
+    SCREEN_FX_FPS = 30), не перехоплює клацань, вимикається при "зменшити рух" й без опадів.
+ 3. У вікні версії поряд з номером версії - дата й час редакції (BUILD_STAMP), нижче розробник, Kyiv Ukraine 2027
+    і пошта antiruskontrol@ukr.net.
+ 4. Запит погоди доповнено параметром precipitation; діагностика perf показує й час ефектів екрана.
+ 5. Дебаг-принти: "env" (погода користувача), "audio" (рішення про кожен шар і причина), "fx", "perf".
+ 6. Назва файлу: index_v1.7.0_2026-10-11.html.
+
+Зміни 1.6.8 відносно 1.6.7 (оптимізація: гальмування руху курсора з аватаркою):
+ 1. Фон сторінки (drawBg): малюється у зменшеному вигляді (BG_SCALE = 0,35, полотно розтягнуте на весь екран -
+    м'які градієнти візуально не змінились) і оновлюється BG_FPS = 30 разів на секунду; швидкість руху фону
+    компенсовано (рух такий самий, як при 60 fps). Це ~8 разів менше пікселів на кадр.
+ 2. Велике сонце у віджеті: замість розмиття filter на кожній з ~35 операцій і shadowBlur на кожному промені -
+    малюється в допоміжне полотно половинної роздільності (SUN_BIG_SCALE = 0,5) без filter і тіней променів,
+    а у віджет переноситься одним drawImage з одним розмиттям (~80% від SUN_BLUR). Вигляд, анімація променів,
+    колір і яскравість збережені. SUN_BIG_FAST = false повертає старе малювання (для порівняння).
+ 3. Діагностика (мітка "perf", кожні 5 с): fps і середній час JS на кадр: віджет / аватарка / фон.
+    Увага: це час запису команд малювання в JS, а не растеризації на GPU; головний показник - fps.
+ 4. Решта пунктів з ескіза (згладжування аватарки за часом, прибрати backdrop-filter у кнопок, пауза віджета поза
+    екраном) НЕ входять: чекають результатів perf.
+ 5. Назва файлу: index_v1.6.8_2026-10-10.html.
+
+Зміни 1.6.7 відносно 1.6.6:
+ 1. Сонце на аватарці: прибрано квадратний фон. Спрайт тепер має круглу маску з плавним згасанням прозорості
+    до країв (AVATAR_SUN_FADE = 0,62 - де починається згасання), полотно спрайта збільшено (запас 6,5 R).
+ 2. Підвал сайту: третій і останній рядок - пошта antiruskontrol@ukr.net (посилання mailto:, неонове світіння,
+    підсилюється при наведенні).
+ 3. Меню опису "Antirus-Control": прибрано паузу - спливає ОДРАЗУ при наведенні (LOGO_POP_DELAY = 0),
+    проявляється за 0,75 с (LOGO_POP_FADE_MS = 750).
+ 4. Клік по лого - МИТТЄВИЙ перехід на сайт https://antiruskontrol.github.io/antirus-control/ (нова вкладка).
+    На сенсорних екранах (немає наведення) перший дотик показує меню, другий - переходить.
+ 5. Дебаг-принти: "sun" (причина перемальовування спрайта), "footer", "logo" (наведення, клік-перехід).
+ 6. Назва файлу: index_v1.6.7_2026-10-10.html.
+
+Зміни 1.6.6 відносно 1.6.5:
+ 1. Прапор України (SVG 22x15 px, синя смуга зверху, жовта знизу, скруглені кути, тонка рамка, тепле сяйво)
+    у верхньому лівому куті між піном і словом "Київ"; ледь помітне хвильове погойдування
+    (FLAG_WAVE = 2,2; 0 = нерухомий; вимикається при "зменшити рух" і коли верхня панель схована).
+ 2. Сонце на аватарці біля курсора стало СТАТИЧНИМ (стиль збережено: колір за циклом дня, розмиття 20%,
+    яскравість +200%, неонове сяйво). Малюється один раз у спрайт (запасне полотно) і далі лише копіюється;
+    перемальовується лише при зміні кольору (крок ~2% циклу дня) або масштабу екрана (DPR).
+    Хмари й дощ на аватарці лишились анімованими. Велике сонце у віджеті, як і раніше, живе.
+ 3. Меню з описом при наведенні на лого "Antirus-Control" спливає через 0,75 с (LOGO_POP_DELAY = 750) замість 1,5 с.
+ 4. Дебаг-принти: "flag", "sun" (спрайт аватарки перемальовано + лічильник), "logo".
+ 5. Назва файлу: index_v1.6.6_2026-10-10.html.
+
+Зміни 1.6.5 відносно 1.6.4 (сяйво навколо лого "Antirus-Control"):
+ 1. Сяйво при наведенні тепер ЧИСТО ЗЕЛЕНЕ (#00ff41, колір виміряно зі сторінки Antirus-Control)
+    замість салатового: два розмиті шари без чіткої лінії, розмиття +20% (LOGO_GLOW_BLUR = 1,2).
+ 2. Чорний кант прибрано: сяйво більше не окремий контур із проміжком, а починається прямо від краю
+    восьмикутника лого (шари малюються ПОЗАДУ лого, видно лише зовнішнє світіння).
+ 3. Кути сяйва скруглені (LOGO_GLOW_RADIUS = 4,2); форма береться з меж реального логотипа.
+ 4. Пульсація м'якша: змінюється прозорість (~20%, цикл 2,4 с), без різкого drop-shadow.
+ 5. Логотип перероблено без темної облямівки по краях (прозорі пікселі несуть червоний колір рамки).
+ 6. Параметри: LOGO_NEON, LOGO_GLOW_BLUR, LOGO_GLOW_ALPHA, LOGO_GLOW_RADIUS (пошук: "var LOGO_").
+ 7. Назва файлу: index_v1.6.5_2026-10-10.html.
+
+Зміни 1.6.4 відносно 1.6.3 (кнопка-лого "Antirus-Control" у вікні версії):
+ 1. Під блоком "Версія / Розробник / Kyiv Ukraine 2027" додано кнопку-лого (логотип "АНТІРУС" вбудовано у файл
+    як data-URI, білий фон прибрано). Кнопка без фону, рамки, тіні й квадратного контуру фокуса.
+ 2. При наведенні (і при фокусі з клавіатури) навколо лого загоряється ЗЕЛЕНИЙ неоновий восьмикутник (пульсує).
+ 3. Через 1,5 с після наведення (або одразу по кліку/дотику) відкривається вікно в нашому стилі: заголовок
+    "Antirus-Control", лаконічний опис розширення й кнопка "Перейти на сайт"
+    (https://antiruskontrol.github.io/antirus-control/, нова вкладка). Вікно лишається, поки курсор на лого чи на вікні.
+ 4. Вікно відкривається зліва від вікна версії, на вузьких екранах (< ~640 px зліва) - під ним.
+ 5. Параметри: LOGO_NEON, LOGO_RING_GAP, LOGO_URL (пошук: "var LOGO_"). Дебаг-принти з міткою "logo".
+ 6. Назва файлу: index_v1.6.4_2026-10-10.html (дата змінилася після півночі).
+
+Зміни 1.6.3 відносно 1.6.2 (вікно кнопки версії):
+ 1. Новий розділ "Фічі" перед "Налаштування": лаконічний опис логіки віджета (віджет і аватарка показують
+    погоду в місті користувача; при виборі іншого міста віджет показує його погоду й реальне положення
+    сонця/місяця, а аватарка біля курсора й далі показує місто користувача).
+ 2. Після рядка версії додано підпис: "Розробник: Афтіпа Марко Оцтович" та "Kyiv Ukraine 2027".
+ 3. Дебаг-принт при відкритті вікна версії: маркер, що розділ "Фічі" і підпис показано.
+ 4. Назва файлу: index_v1.6.3_2026-10-09.html.
+
+Зміни 1.6.2 відносно 1.6.1 (нове сонце у віджеті й в аватарці):
+ 1. Сонце перемальовано: 28 тонких загострених променів (в аватарці 12), чергуються довгі й короткі,
+    УСІ вигнуті; довжина й вигин кожного повільно змінюються в своєму ритмі; повільне обертання вінця.
+    Вінтажні деталі: диск з градієнтом, тонке кільце навколо, пунктирне кільце (лише у великого сонця).
+ 2. Колір залежить від ЦИКЛУ ДНЯ (від сходу до заходу): перші й останні 5% - швидка зміна від
+    жовто-пурпурового до жовто-білого; решту 90% дня колір змінюється лише на 10%.
+    У віджеті цикл береться для обраного міста, в аватарці - для міста користувача.
+ 3. Піковий колір (жовто-білий) на 30% жовтіший (SUN_PEAK_YELLOW = 0,3).
+ 4. Усе сонце розмите на 20% радіуса диска (SUN_BLUR = 0,2) і на 10% прозоріше (SUN_ALPHA = 0,9).
+ 5. Яскравість +200% (SUN_BRIGHT = 3): адитивне змішування, майже біле ядро, сильне неонове сяйво,
+    що пульсує (гало, кільце, диск, промені).
+ 6. Дебаг-принти (мітка "sun"): тип (віджет / аватарка), цикл дня, колір, стадія, розмиття й яскравість.
+ 7. Назва файлу: index_v1.6.2_2026-10-09.html.
+
+Зміни 1.6.1 відносно 1.6.0 (стиль вікон):
+ 1. Прибрано світлі смуги-відблиски, що пливли по фону вікон.
+ 2. Рамка/фон вікна хвилиться лише трохи: WAVE_SCALE_BG 10 -> 4 px, хвилі повільніші.
+ 3. Хвилі на самому тексті лишено (WAVE_SCALE_TX = 3,5 px), похитування рядків лишено.
+ 4. Текст прозоріший на 30% (непрозорість 0,86 -> 0,60), заголовки з градієнтом теж.
+ 5. Свічення (ореол) навколо тексту сильніше й пульсує: два шари text-shadow (~8 і ~22 px);
+    у заголовків - через drop-shadow; кнопки з роками й дані за 29 лютого успадковують ореол.
+ 6. Дебаг-принт при відкритті вікон: маркер "рамка: хвилі 4 px, текст: хвилі 3,5 px, ореол увімкнено".
+ 7. Назва файлу: index_v1.6.1_2026-10-09.html.
+
+Зміни 1.6.0 відносно 1.5.3:
+ 1. Верхня панель (дата, "Атмосфера", сезон, версія) плавно зникає при прокрутці вниз (після 40 px)
+    і повертається нагорі сторінки.
+ 2. Рядок над графіком ("Підказка по графіку" + "Скинути масштаб") став "липким": прикріплюється до верху
+    екрана, поки видно графік.
+ 3. Виділений фіолетовий текст-підказка під графіком замінено кнопкою "Підказка по графіку" зі вікном:
+    навігація по графіку + розділ "29 лютого" (кнопки з роками, коли було 29 лютого; натискання показує
+    температуру (макс/мін/середня), опади й макс. вітер того дня для ОБРАНОГО міста; оновлюється при зміні міста).
+ 4. Напис версії в куті тепер кнопка: вікно з описом сайту (текст оптимізовано).
+ 5. Єдиний стиль вікон: повільна поява 1,5 с; фон до 69% прозорості, що "дихає" на +-5%;
+    напівпрозорий помаранчево-жовтий неоновий текст, рядки ледь похитуються в повітрі;
+    вікно й текст з ефектом проекції на хвилях води (анімований SVG-фільтр). Параметри - у блоці WIN_* на початку скрипта.
+ 6. Закриття вікон: Esc, клік поза вікном, хрестик. Дебаг-принти з описом маркера для всіх нових дій.
+ 7. Назва файлу містить версію і дату: index_v1.6.0_2026-10-09.html.
+
+Зміни 1.5.3 відносно 1.5.2:
+ 1. Додано іконку сайту: <link rel="icon" ... href="favicon.png"> та <link rel="apple-touch-icon" ...>.
+    Файл favicon.png має лежати в одній папці з цією сторінкою.
+
+Зміни 1.5.2 відносно 1.5.1:
+ 1. Посилання з параметрами: ?city=Назва&param=метрика (напр. ?city=Львів&param=temperature_2m_min).
+    URL читається ДО першого завантаження (пріоритет: URL > збережене місто > Київ), невідомий параметр ігнорується.
+    Якщо міста немає у списку, виконується пошук за назвою; якщо і він нічого не дав - завантажується звичайне місто.
+ 2. Адреса оновлюється при зміні міста й параметра через replaceState (без нових записів в історії), лише на http(s).
+ 3. Захист від гонки запитів: застаріла відповідь не перемальовує графік новішого запиту.
+ 4. Інтегровано замість окремого блоку: окремий блок з коментаря користувача з сторінки прибрати.
+
+Зміни 1.5.1 відносно 1.5.0:
+ 1. Графік: для ПОТОЧНОГО року останні дні (8 днів, включно з сьогоднішнім) беруться з прогнозного API
+    Open-Meteo (past_days), бо архів відстає на 5-7 днів; решта року - з архіву.
+ 2. Сьогоднішня точка - ПРОГНОЗ: порожній маркер і пунктирний останній відрізок (для стовпчиків опадів -
+    напівпрозорий стовпчик); у підказці напис "прогноз". Раніше сюди потрапляла модельна оцінка як факт.
+ 3. Підказка під графіком доповнена поясненням порожнього маркера.
+
+Зміни 1.5.0 відносно 1.4.6:
+ 1. Підключено SunCalc (jsdelivr): точні схід/захід сонця та положення сонця й місяця для ОБРАНОГО міста.
+ 2. Сонце вдень рухається дугою через віджет: зранку низько зліва, опівдні вгорі, ввечері справа;
+    поблизу горизонту тьмяніє; під текстом приглушується мінімально (x0.85);
+    при мінливій хмарності хмара, що проходить над сонцем, його частково перекриває (приглушує).
+ 3. Місяць ТІЛЬКИ вночі (вдень лише сонце): справжня фаза (новий, молодий, чверті, зростаючий, повня,
+    спадаючий, старий), зростаючий освітлений праворуч, спадаючий ліворуч; рухається дугою від сходу до заходу.
+ 4. Дебаг-принти sky: день/ніч, положення на шляху, фаза місяця.
+ 5. VERSION і шапку оновлено разом.
+
+Зміни 1.4.6 відносно 1.4.5:
+ 1. Заголовок і іконка витончені: тонка SVG-іконка (графік двох років) замість емодзі, легка гарнітура,
+    місто відокремлене тонкою лінією, під заголовком градієнтна риска.
+ 2. Версійність: напис версії у верхній панелі тепер береться зі змінної VERSION (раніше лишався "v1.4.0"
+    попри оновлення шапки). ПРИ КОЖНІЙ ЗМІНІ ВЕРСІЇ оновлювати і шапку, і VERSION.
+ 3. Звук дощу зменшено на 50% (множник 0.5 -> 0.25).
+
+Зміни 1.4.5 відносно 1.4.4:
+ 1. Хмари на аватарці біля курсора тепер у стилі віджета: м'які об'ємні клуби з градієнтів
+    (темніший низ, світліший верх), напівпрозорі, без різких країв; повільно "плавають" на місці.
+    Для аватарки непрозорість вища (0.6; гроза 0.8), щоб хмарка читалась на 44 px.
+
+Зміни 1.4.4 відносно 1.4.3:
+ 1. Виправлено видимі лінії обрізки у хмар: градієнти "клубів" обрізались межами спрайта.
+    Тепер спрайт має запас (pad) з усіх боків, і краї хмар повністю розчиняються.
+ 2. Файл перейменовано: weather_in_ukraine.html (Weather in Ukraine, лише англійською).
+
+Зміни 1.4.3 відносно 1.4.2:
+ 1. Хмари у віджеті ледь помітні (прозорість ~10-20%, грозові трохи темніші).
+ 2. Реалістичні хмари: м'які об'ємні "клуби" з радіальними градієнтами (темніший низ, світліший верх),
+    різні розміри й швидкості (паралакс), легке "дихання" розміру та плавання по висоті.
+    Хмари малюються один раз у спрайти при зміні погоди (без навантаження на кожному кадрі).
+
+Зміни 1.4.2 відносно 1.4.1:
+ 1. Хмари у віджеті погоди пропливають через ВЕСЬ віджет: випливають зліва (прозорий градієнт),
+    пропливають під написом (місто, температура) і плавно зникають під прогнозом на 4 дні.
+    Дощ, сніг і блискавки малюються під хмарами з тим самим градієнтом. Сонце/місяць лишились зліва.
+ 2. Полотно віджета тепер на весь блок (адаптується до розміру через ResizeObserver).
+
+Зміни 1.4.1 відносно 1.4.0:
+ 1. Віджет погоди прозорий (без заливки; плитки днів теж прозорі, лишились тонкі рамки).
+ 2. Динамічний фон на всій сторінці працює завжди (не залежить від кнопки "Атмосфера"):
+    контейнер і графік напівпрозорі, хмари яскравіші; колір і швидкість залежать від
+    погоди ОБРАНОГО міста (сонце, хмарно, дощ, гроза, сніг, ніч). Кнопка "Атмосфера" керує лише звуком.
+
+Зміни 1.4.0 відносно 1.3.0:
+ 1. Верхня панель: дата/час/місто користувача, кнопка "Атмосфера" (звук + фон), версія; контент опущено нижче.
+ 2. Футер: підпис розробника та "Kyiv Ukraine 2027".
+ 3. Аватарка біля курсора: погода в місті КОРИСТУВАЧА (геолокація; запасний варіант - Київ).
+ 4. Власний динамічний віджет погоди для ОБРАНОГО міста (сонце/місяць, хмари, дощ, сніг, гроза з блискавками).
+ 5. Звуки через Web Audio для всіх сезонів (дощ, вітер, грім у стерео, птахи, цвіркуни) + вибір сезону й кнопка тестового грому.
+ 6. Динамічний прозорий фон "проліт крізь хмари" (вмикається разом з Атмосферою).
+ 7. Дебаг-принти: геолокація, погода, звук, грім, перемикання.
+
+Зміни 1.3.0 відносно 1.2.1:
+ 1. Випадаюче меню "Оберіть місто": обласні центри та великі міста всіх областей (групи за областями).
+ 2. Пошук будь-якого іншого міста/села України за назвою (Enter) через геокодер Open-Meteo.
+ 3. Вибране місто запам'ятовується (localStorage); заголовок, title і дані оновлюються автоматично.
+ 4. Дебаг-принти: вибір міста, пошук, збереження/відновлення.
+
+Зміни 1.2.1 відносно 1.2.0:
+ 0. Заголовки блоків без нумерації: "Оберіть роки для порівняння", "Оберіть погодний параметр".
+
+Зміни 1.2.0 відносно 1.1.2:
+ 1. Додано параметри: мінімальна та середня температура.
+ 2. Кнопка "Оновити графік" у стилі списку параметрів.
+ 3. Усі кнопки/списки/роки при наведенні світяться синім неоном зовні.
+ 4. Виправлено прозорість кольорів (rgb + 'cc' -> rgba).
+ 5. 29 лютого пропускається: дати високосних років більше не зсуваються.
+ 6. Скролбар під графіком тепер перетягується (і реагує на клік).
+ 7. Завантажувач: читабельний колір тексту.
+ 8. Назва міста винесена в CITY (title і h1 оновлюються автоматично).
+ 9. Дебаг-принти в консоль з описом маркера (що спричинило спрацювання).
+===================================================================
+-->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+ 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Порівняння погоди в Києві по днях</title>
+    <meta name="keywords" content="аналіз, погода,порівняння погоди, українське кіно, українські мультфільми,українські ігри, бандеризація, ігри українською, лагідна українізація, студія чагарники і чорнобривці, студія чіч,banderization, banderizzation, марко оцтович, афтіпа, розробник ">
+    <link rel="apple-touch-icon" sizes="144x144" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="favicon.png">
+   
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+    <style>
+        :root { --neon: #3b82f6; --neon-glow: 0 0 6px #3b82f6, 0 0 18px rgba(59,130,246,.65); }
+        body { background:#111827; color:#f3f4f6; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; margin:0; padding:24px; display:flex; justify-content:center; }
+        .container { max-width:1100px; width:100%; background:#1f2937; border:1px solid #374151; border-radius:12px; padding:24px; box-shadow:0 10px 25px -5px rgba(0,0,0,.3); }
+        h1 { color:#60a5fa; text-align:center; margin:0 0 24px; font-size:24px; }
+        .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:24px; border-bottom:1px solid #374151; padding-bottom:24px; margin-bottom:24px; }
+        label.control-title { display:block; font-size:14px; font-weight:500; margin-bottom:8px; color:#d1d5db; }
+        .years-bar { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+        .grid-years { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+        .grid-years .year-item { padding: 4px 8px; font-size: 12.5px; gap: 5px; background: rgba(31, 41, 55, 0.85); }
+        .grid-years .year-checkbox { width: 14px; height: 14px; }
+        .grid-years .year-checkbox:checked::after { left: 3.5px; top: 0.5px; width: 3.5px; height: 7px; }
+        .year-item { display:flex; align-items:center; gap:8px; background:#1f2937; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:14px; user-select:none; border:1px solid #374151; transition:all .2s ease; }
+        .year-item:hover { background:#374151; border-color:var(--neon); box-shadow:var(--neon-glow); }
+        .year-item.highlighted { background:#374151; border-color:var(--year-color,#3b82f6); box-shadow:0 0 10px var(--year-color,#3b82f6); transform:scale(1.03); }
+        .year-item.dimmed { opacity:.35; }
+        .year-checkbox { appearance:none; -webkit-appearance:none; width:16px; height:16px; background:#0b0f19; border:1.5px solid #4b5563; border-radius:4px; outline:none; cursor:pointer; position:relative; transition:all .2s ease-in-out; }
+        .year-checkbox:checked { background:#000; border-color:var(--year-color,#3b82f6); box-shadow:0 0 8px var(--year-color,#3b82f6); }
+        .year-checkbox:checked::after { content:''; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid var(--year-color,#3b82f6); border-width:0 2px 2px 0; transform:rotate(45deg); }
+
+        /* Єдиний стиль для списку параметрів і кнопки "Оновити графік" */
+        select, #fetchDataBtn { width:100%; box-sizing:border-box; height:42px; background:#374151; border:1px solid #4b5563; color:#fff; padding:0 12px; border-radius:6px; font-size:14px; font-family:inherit; outline:none; cursor:pointer; transition:box-shadow .2s, border-color .2s, background-color .2s; }
+        #fetchDataBtn { font-weight:500; margin-top:22px; }
+        select:hover, select:focus, #fetchDataBtn:hover, #fetchDataBtn:focus-visible, .reset-zoom-btn:hover { border-color:var(--neon); box-shadow:var(--neon-glow); }
+        #fetchDataBtn:hover { background:#374151; }
+
+        #citySearch { width:100%; box-sizing:border-box; height:42px; margin-top:8px; background:#1f2937; border:1px solid #4b5563; color:#fff; padding:0 12px; border-radius:6px; font-size:14px; font-family:inherit; outline:none; transition:box-shadow .2s, border-color .2s; }
+        #citySearch:hover, #citySearch:focus { border-color:var(--neon); box-shadow:var(--neon-glow); }
+        #citySearch::placeholder { color:#9ca3af; }
+        #cityHint { font-size:12px; color:#9ca3af; margin-top:6px; min-height:16px; }
+        body { padding:64px 24px 24px; flex-direction:column; justify-content:flex-start; align-items:center; min-height:100vh; box-sizing:border-box; position:relative; }
+        .container { position:relative; z-index:1; background:rgba(31,41,55,.35); }
+        #bgCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0; transition:opacity 1.2s; }
+        #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:90; }
+        #topbar { position:fixed; top:0; left:0; right:0; height:48px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; padding:0 20px; z-index:50; font-size:13px; color:rgba(243,244,246,.62); pointer-events:none; }
+        #topbar > * { pointer-events:auto; }
+        #tbVer { text-align:right; }
+        .tb-center { display:flex; gap:8px; align-items:center; }
+        #topbar button, #topbar select { width:auto; height:32px; margin:0; padding:0 12px; font-size:12px; background:rgba(55,65,81,.55); border:1px solid rgba(75,85,99,.8); color:#f3f4f6; border-radius:6px; cursor:pointer; backdrop-filter:blur(4px); font-family:inherit; transition:box-shadow .2s, border-color .2s; }
+        #topbar button:hover, #topbar select:hover, #topbar button.on { border-color:var(--neon); box-shadow:var(--neon-glow); }
+        .wx { position:relative; overflow:hidden; display:flex; flex-wrap:wrap; align-items:center; gap:16px; background:transparent; border:1px solid rgba(75,85,99,.45); border-radius:8px; padding:12px 16px; margin-bottom:24px; }
+        #wxCanvas { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+        .wx > div { position:relative; z-index:1; }
+        .wx-main { margin-left:170px; }
+        @media (max-width:700px) { .wx-main { margin-left:0; margin-top:100px; } }
+        .wx-title { font-size:13px; color:#9ca3af; }
+        .wx-temp { font-size:34px; font-weight:600; color:#f3f4f6; }
+        .wx-desc, .wx-meta { font-size:13px; color:#d1d5db; }
+        .wx-days { display:flex; gap:10px; margin-left:auto; flex-wrap:wrap; }
+        .wx-day { text-align:center; font-size:12px; color:#d1d5db; background:transparent; border:1px solid rgba(75,85,99,.45); border-radius:6px; padding:8px 10px; min-width:52px; }
+        #avatar { position:fixed; left:0; top:0; z-index:100; pointer-events:none; display:flex; align-items:center; gap:2px; opacity:0; transition:opacity .3s; }
+        #avatar canvas { width:44px; height:44px; }
+        #avLabel { font-size:11px; color:rgba(243,244,246,.6); white-space:nowrap; }
+        #siteFooter { margin-top:24px; text-align:center; font-size:13px; color:rgba(243,244,246,.55); line-height:1.6; position:relative; z-index:1; }
+        @media (hover:none) { #avatar { display:none; } }
+        .site-title { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; margin:0 0 8px; font-size:22px; font-weight:300; letter-spacing:.06em; color:#e5e7eb; }
+        .title-icon { filter:drop-shadow(0 0 6px rgba(96,165,250,.55)); flex:none; }
+        .title-city { font-weight:500; color:#60a5fa; letter-spacing:.04em; padding-left:14px; border-left:1px solid rgba(96,165,250,.4); text-shadow:0 0 12px rgba(96,165,250,.45); }
+        .title-rule { height:1px; margin:0 auto 24px; width:min(420px,70%); background:linear-gradient(90deg, transparent, rgba(96,165,250,.6), transparent); }
+        .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:12px; }
+        .reset-zoom-btn { background:#374151; color:#9ca3af; border:1px solid #4b5563; padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; transition:box-shadow .2s, border-color .2s, color .2s; }
+        .reset-zoom-btn:hover { color:#fff; }
+                .chart-wrapper { position:relative; z-index:5; width:100%; height:min(510px, calc(100vh - 115px)); min-height:280px; background:rgba(3,7,18,.6); border:1px solid #374151; border-radius:8px 8px 0 0; padding:52px 16px 16px; box-sizing:border-box; overflow:hidden; cursor:grab; user-select:none; }
+        .chart-wrapper.panning { cursor:grabbing; }
+        .scrollbar-container { position:sticky; bottom:2px; z-index:40; width:100%; height:16px; background:#111827; border:1px solid #374151; border-top:none; border-radius:0 0 8px 8px; overflow:hidden; cursor:pointer; touch-action:none; box-shadow:0 4px 14px rgba(0,0,0,.75); }
+        .scrollbar-thumb { position:absolute; height:100%; width:100%; background:#3b82f6; border-radius:4px; cursor:grab; opacity:.55; transition:opacity .2s, box-shadow .2s; touch-action:none; }
+        .scrollbar-thumb:hover, .scrollbar-thumb.dragging { opacity:1; box-shadow:var(--neon-glow); }
+        .scrollbar-thumb.dragging { cursor:grabbing; }
+        .loader { position:absolute; inset:0; background:rgba(3,7,18,.85); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:16px; color:#93c5fd; border-radius:8px; z-index:10; }
+        .hidden { display:none !important; }
+        /* ---------- v1.6.0: верхня панель, липкий рядок, вікна-проекції на воді ---------- */
+        :root { --orange:#f97316; --orange-glow:0 0 6px #f97316, 0 0 18px rgba(249,115,22,.6); --swp:1.5; }
+        #topbar { transition:opacity .35s ease, transform .35s ease; }
+        #topbar.tb-hide { opacity:0; transform:translateY(-12px); pointer-events:none; }
+        #topbar.tb-hide > * { pointer-events:none; }
+        #topbar #tbVer { justify-self:end; background:transparent; border-color:transparent; color:rgba(243,244,246,.62); padding:0 10px; backdrop-filter:none; }
+        #topbar #tbVer:hover, #topbar #tbVer:focus-visible, #topbar #tbVer.on { color:#fdba74; border-color:var(--orange); box-shadow:var(--orange-glow); background:rgba(249,115,22,.08); outline:none; }
+        .chart-header { position:sticky; top:var(--chh-top, 10px); z-index:40; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 12px; margin:0 0 -44px; border:1px solid transparent; border-radius:8px 8px 0 0; transition:background .25s, border-color .25s; }
+        .chart-header.stuck { background:rgba(17,24,39,.72); border-color:rgba(75,85,99,.55); backdrop-filter:blur(6px); }
+        .hint-btn { color:hsl(268,54%,72%); }
+
+        .modal { position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(3,7,18,.55); backdrop-filter:blur(2px); visibility:hidden; opacity:0; transition:opacity .35s ease, visibility 0s .35s; }
+        .modal.show { visibility:visible; opacity:1; transition:opacity .35s ease, visibility 0s; }
+        .wave-win { position:relative; box-sizing:border-box; width:min(560px,100%); opacity:0; transition:opacity .3s ease; --wwmax:calc(100vh - 40px); }
+        .wave-win.show { opacity:1; transition:opacity 1.5s ease; }
+        #verWin { position:fixed; top:46px; right:20px; z-index:130; width:min(465px, calc(100vw - 32px)); visibility:hidden; --wwmax:calc(100vh - 135px); transition:opacity .3s ease, visibility 0s .3s; }
+        #verWin.show { visibility:visible; transition:opacity 1.5s ease, visibility 0s; }
+        .ww-bg { position:absolute; inset:0; border-radius:12px; background:linear-gradient(160deg, rgba(31,41,55,.92), rgba(17,24,39,.95)); border:1px solid rgba(249,115,22,.45); box-shadow:0 0 22px rgba(249,115,22,.28), inset 0 0 28px rgba(249,115,22,.1); filter:url(#waveBg); overflow:hidden; }
+        .ww-body { position:relative; box-sizing:border-box; max-height:var(--wwmax); overflow:auto; padding:24px 28px; color:rgba(251,191,36,.60); font-size:14px; line-height:1.6; text-shadow:0 0 6px rgba(249,115,22,.9), 0 0 18px rgba(249,115,22,.5); filter:url(#waveTx); animation:wwGlow 4.5s ease-in-out infinite; scrollbar-width:thin; scrollbar-color:rgba(249,115,22,.5) transparent; }
+        @keyframes wwGlow { 0%,100% { text-shadow:0 0 5px rgba(249,115,22,.8), 0 0 14px rgba(249,115,22,.4); } 50% { text-shadow:0 0 8px rgba(249,115,22,1), 0 0 22px rgba(249,115,22,.65); } }
+        .ww-body h2, .ww-body h3 { margin:0 0 8px; font-weight:500; background:linear-gradient(90deg,#fbbf24,#f97316); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; text-shadow:none; opacity:.65; filter:drop-shadow(0 0 7px rgba(249,115,22,.75)); }
+        .ww-body h2 { font-size:19px; padding-right:30px; }
+        .ww-body h3 { font-size:15px; margin-top:16px; }
+        .ww-body p { margin:0 0 10px; }
+        .ww-body ul { list-style:none; margin:0; padding:0; }
+        .ww-body li { position:relative; padding-left:16px; margin-bottom:3px; }
+        .ww-body li::before { content:''; position:absolute; left:0; top:.8em; width:8px; height:1px; background:var(--orange); box-shadow:0 0 6px var(--orange); }
+        .ww-ver { margin:14px 0 0; font-size:12px; opacity:.7; }
+        .ww-body :is(h2,h3,p,li,.ww-sw) { animation:wwSway1 7s ease-in-out infinite; }
+        .ww-body :is(h2,h3,p,li,.ww-sw):nth-child(3n+2) { animation-name:wwSway2; animation-duration:8.5s; animation-delay:-2s; }
+        .ww-body :is(h2,h3,p,li,.ww-sw):nth-child(3n) { animation-name:wwSway3; animation-duration:6.2s; animation-delay:-4s; }
+        @keyframes wwSway1 { 0%,100% { transform:translate(0,0) rotate(0); } 25% { transform:translate(calc(var(--swp)*1px), calc(var(--swp)*-.6px)) rotate(.25deg); } 50% { transform:translate(calc(var(--swp)*-.7px), calc(var(--swp)*.8px)) rotate(-.2deg); } 75% { transform:translate(calc(var(--swp)*.4px), calc(var(--swp)*.5px)) rotate(.15deg); } }
+        @keyframes wwSway2 { 0%,100% { transform:translate(0,0) rotate(0); } 30% { transform:translate(calc(var(--swp)*-1px), calc(var(--swp)*.7px)) rotate(-.25deg); } 60% { transform:translate(calc(var(--swp)*.8px), calc(var(--swp)*-.8px)) rotate(.2deg); } }
+        @keyframes wwSway3 { 0%,100% { transform:translate(0,0) rotate(0); } 35% { transform:translate(calc(var(--swp)*.6px), calc(var(--swp)*.9px)) rotate(.2deg); } 70% { transform:translate(calc(var(--swp)*-.9px), calc(var(--swp)*-.4px)) rotate(-.15deg); } }
+        .ww-x { position:absolute; top:10px; right:12px; width:30px; height:30px; padding:0; margin:0; background:transparent; border:none; color:rgba(251,191,36,.7); font-size:24px; line-height:1; cursor:pointer; text-shadow:inherit; }
+        .ww-x:hover, .ww-x:focus-visible { color:#fff; outline:none; }
+        #leapBtns { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 12px; }
+        .leap-btn { background:rgba(249,115,22,.08); color:rgba(251,191,36,.95); border:1px solid rgba(249,115,22,.5); padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; text-shadow:inherit; transition:box-shadow .2s, border-color .2s, color .2s; }
+        .leap-btn:hover, .leap-btn:focus-visible, .leap-btn.on { border-color:var(--orange); box-shadow:var(--orange-glow); color:#fff; outline:none; }
+        #leapResult { min-height:20px; }
+        .leap-title { font-weight:500; margin-bottom:8px; }
+        .leap-grid { display:grid; grid-template-columns:1fr auto; gap:6px 16px; padding:10px 12px; background:rgba(0,0,0,.25); border:1px solid rgba(249,115,22,.3); border-radius:8px; }
+        .leap-grid span:nth-child(even) { text-align:right; color:#fde68a; font-variant-numeric:tabular-nums; }
+        @media (prefers-reduced-motion:reduce) { .ww-body, .ww-body :is(h2,h3,p,li,.ww-sw) { animation:none !important; } .wave-win.show, #verWin.show { transition-duration:.2s; } }
+        /* ---------- v1.6.4: кнопка-лого Antirus-Control ---------- */
+        #verWin { display:flex; flex-direction:column; }
+        #verWin .ww-body { max-height:calc(var(--wwmax) - 86px); padding:16px 24px 12px; }
+        .ww-foot { position:relative; padding:0 24px 14px; }
+        .lg-btn { position:relative; display:block; width:64px; height:64px; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; outline:none; cursor:pointer; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; }
+        .lg-btn:hover, .lg-btn:focus, .lg-btn:active { background:none; box-shadow:none; outline:none; }
+        .lg-img { position:absolute; left:6px; top:6px; width:52px; height:52px; display:block; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+        .lg-ring { position:absolute; left:0; top:0; width:64px; height:64px; opacity:0; transition:opacity .25s; pointer-events:none; overflow:visible; }
+        .lg-ring path { fill:none; stroke:var(--lg-neon, #00ff41); stroke-linejoin:round; }
+        .lg-ring g { animation:lgPulse 2.4s ease-in-out infinite; }
+        .lg-btn:hover .lg-ring, .lg-btn:focus-visible .lg-ring, .lg-btn.on .lg-ring { opacity:1; }
+        @keyframes lgPulse { 0%,100% { opacity:.8; } 50% { opacity:1; } }
+        #lgPop, #lg2Pop, #lg3Pop, #lg4Pop, #lg5Pop { position:fixed; z-index:140; width:min(300px, calc(100vw - 40px)); visibility:hidden; --wwmax:calc(100vh - 40px); transition:opacity .3s ease, visibility 0s .3s; }
+        #lgPop.show, #lg2Pop.show, #lg3Pop.show, #lg4Pop.show, #lg5Pop.show { visibility:visible; transition:opacity var(--lg-fade, 750ms) ease, visibility 0s; }
+        .ww-link { display:block; text-align:center; text-decoration:none; margin-top:12px; padding:9px 12px; border:1px solid rgba(249,115,22,.5); border-radius:6px; background:rgba(249,115,22,.08); color:rgba(251,191,36,.95); font-size:13px; text-shadow:inherit; transition:box-shadow .2s, border-color .2s, color .2s; }
+        .ww-link:hover, .ww-link:focus-visible { border-color:var(--orange); box-shadow:var(--orange-glow); color:#fff; outline:none; }
+        /* ---------- v1.6.6: прапор України біля міста ---------- */
+        #tbFlag { display:inline-block; vertical-align:-2px; margin:0 1px 0 0; filter:url(#flagWave) drop-shadow(0 0 3px rgba(255,214,10,.35)); }
+        #tbFlag.static { filter:drop-shadow(0 0 3px rgba(255,214,10,.35)); }
+        #siteFooter a { color:rgba(251,191,36,.85); text-decoration:none; text-shadow:0 0 6px rgba(249,115,22,.6); transition:color .2s, text-shadow .2s; }
+        #siteFooter a:hover, #siteFooter a:focus-visible { color:#fff; text-shadow:0 0 8px #f97316, 0 0 18px rgba(249,115,22,.7); outline:none; }
+        /* ---------- v1.7.0: ефекти екрана (дощ / сніг) та дата в вікні версії ---------- */
+        #fxCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:40; pointer-events:none; opacity:0; transition:opacity .8s ease; }
+        .ww-ver a { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(251,191,36,.5); transition:text-shadow .2s, color .2s; }
+        .ww-ver a:hover, .ww-ver a:focus-visible { color:#fff; text-shadow:0 0 8px #f97316, 0 0 18px rgba(249,115,22,.7); outline:none; }
+        /* ---------- v1.7.1: друге лого, підпис "Наші проєкти" ---------- */
+        .ww-foot { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+        .ww-foot-h { width:100%; margin:0 0 8px; font-size:11.5px; color:rgba(251,191,36,.6); opacity:.75; text-shadow:0 0 5px rgba(249,115,22,.8), 0 0 14px rgba(249,115,22,.4); }
+        /* ---------- v1.7.2: матове скло під вікнами ---------- */
+        .ww-glass { position:absolute; inset:3px; border-radius:10px; background:rgba(12,18,28,var(--wwg-tint, .5)); -webkit-backdrop-filter:blur(var(--wwg-blur, 16px)) saturate(120%); backdrop-filter:blur(var(--wwg-blur, 16px)) saturate(120%); pointer-events:none; }
+        /* ---------- v1.7.3: приклеєна верхня панель ---------- */
+        #tbBack { display:none; position:fixed; left:0; right:0; top:0; height:48px; z-index:49; background:linear-gradient(180deg, rgba(12,18,28,.9), rgba(12,18,28,.8)); border-bottom:1px solid rgba(75,85,99,.35); pointer-events:none; }
+        #tbBack.on { display:block; }
+    </style>
+<style>
+.hero-btns{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:1.4rem}
+.hero-btn{--g:linear-gradient(to bottom,#555,#111);--glow:#fff;width:180px;height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:var(--g);color:#fff;font:bold .92rem/1 inherit;font-family:inherit;text-shadow:0 0 3px #000,0 1px 2px #000;cursor:pointer;transition:box-shadow .25s ease,filter .25s ease,border-color .25s ease}
+.hero-btn:hover,.hero-btn:focus-visible{outline:none;filter:brightness(1.15);border-color:#fff;box-shadow:var(--glow)}
+.hero-honor{--g:linear-gradient(to bottom,#e11d2e,#0a0a0a);--glow:0 0 6px #ff1e2d,0 0 16px #ff1e2d,0 0 34px rgba(255,30,45,.65),0 0 60px rgba(0,0,0,.9)}
+.hero-glory{--g:linear-gradient(to bottom,#0057b7 0%,#3d8bea 35%,#ffe561 68%,#ffdf00 100%);--glow:0 0 8px #2aa0ff,0 0 18px #ffdf00,0 0 36px rgba(255,223,0,.6),0 0 60px rgba(42,160,255,.5)}
+.hero-alert{--g:linear-gradient(to bottom,#ff9a1f,#d1202f);--glow:0 0 8px #ff8a00,0 0 20px #ff3b1f,0 0 38px rgba(255,59,31,.6)}
+@media (max-width:700px){.hero-btns{flex-direction:column;align-items:center;gap:12px}.hero-btn{width:min(320px,100%);height:42px;font-size:1rem}}
+@media (prefers-reduced-motion:reduce){.hero-btn{transition:none}}
+@media (min-width:701px){footer.site-footer{padding-top:calc(2.2rem - 16px)}.hero-btns{margin-bottom:calc(1.4rem + 16px)}}
+#topbar .hero-btns-top{display:inline-flex;align-items:center;gap:10px;margin:0 12px;flex-wrap:nowrap}
+#topbar .hero-btns-top .hero-btn{width:auto;min-width:130px;height:28px;padding:0 12px;font-size:.85rem}
+@media (max-width:1200px){#topbar{flex-wrap:wrap;height:auto;padding:6px 12px;gap:6px}}
+#topbar .hero-btns-top .hero-btn{background:var(--g) !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important;text-shadow:0 0 3px #000,0 1px 2px #000 !important;border-radius:12px !important;box-shadow:none}
+#topbar .hero-btns-top .hero-btn:hover,#topbar .hero-btns-top .hero-btn:focus-visible{filter:brightness(1.15) !important;border-color:#fff !important;box-shadow:var(--glow) !important}
+dialog.pt-modal{border:0;padding:0;border-radius:12px;background:#0d1117;color:#fff;max-width:none;max-height:none}
+dialog.pt-modal[open]{display:flex;flex-direction:column}
+dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #30363d}
+.pt-head a{color:#ffdf00;text-decoration:none}
+.pt-x{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:1rem}
+.pt-x:hover{border-color:#fff}
+#honorModal{width:100vw;height:100vh;border-radius:0;background:#000}
+#honorModal .pt-x{position:absolute;top:14px;right:14px;z-index:2}
+#honorVideo{flex:1;min-height:0;width:100%;height:100%;object-fit:contain;background:#000}
+#gloryModal{width:100vw;height:100vh;border-radius:0;background:#000}
+#gloryVideo{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#alertModal{width:min(1100px,94vw);height:88vh}
+#alertFrame{flex:1;width:100%;border:0;background:#fff}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Weather in Ukraine — Погода по всій Україні",
+  "alternateName": "Погода в Україні",
+  "url": "https://github.io",
+  "description": "Інтерактивний погодний сервіс для всіх міст України: порівняння температури, вітру та опадів за 2018–2027 роки, живий погодний віджет зі звуками природи.",
+  "applicationCategory": "WeatherApplication",
+  "operatingSystem": "All",
+  "browserRequirements": "Requires JavaScript. HTML5.",
+  "inLanguage": "uk",
+  "author": {
+    "@type": "Person",
+    "name": "Афтіпа Марко Оцтович",
+    "email": "antiruskontrol@ukr.net"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "UAH"
+  }
+}
+</script>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="waveBg" x="-8%" y="-8%" width="116%" height="116%">
+                <feTurbulence id="wtBg" type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="3" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="lgBlur1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur id="lgStd1" stdDeviation="3.1"/></filter>
+            <filter id="lgBlur2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur id="lgStd2" stdDeviation="1.6"/></filter>
+            <filter id="flagWave" x="-10%" y="-20%" width="120%" height="140%">
+                <feTurbulence id="ftFlag" type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="1" seed="2" result="n"/>
+                <feDisplacementMap id="fdFlag" in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="waveTx" x="-4%" y="-4%" width="108%" height="108%">
+                <feTurbulence id="wtTx" type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="2" seed="7" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="fxCanvas"></canvas>
+    <div id="flash"></div>
+    <div id="tbBack"></div>
+    <div id="topbar">
+        <span id="tbInfo"><span id="tbDt"></span> <svg id="tbFlag" width="22" height="15" viewBox="0 0 22 15" aria-hidden="true"><defs><clipPath id="flagClip"><rect width="22" height="15" rx="2.2"/></clipPath></defs><g clip-path="url(#flagClip)"><rect width="22" height="7.5" fill="#0057b7"/><rect y="7.5" width="22" height="7.5" fill="#ffd700"/></g><rect width="22" height="15" rx="2.2" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".6"/></svg> <span id="tbCityN"></span></span>
+        <div class="hero-btns hero-btns-top" role="group" aria-label="Патріотичні кнопки">
+            <button type="button" class="hero-btn hero-honor">Шана Героям</button>
+            <button type="button" class="hero-btn hero-glory">Слава Героям</button>
+            <button type="button" class="hero-btn hero-alert">Тривога в Україні</button>
+        </div>
+        <div class="tb-center">
+            <button type="button" id="atmoBtn">Атмосфера: вимк.</button>
+            <select id="seasonSel" title="Сезон звуків (для тесту)"><option value="auto">Сезон: авто</option><option value="autumn">Осінь</option><option value="winter">Зима</option><option value="spring">Весна</option><option value="summer">Літо</option></select>
+            <button type="button" id="thunderBtn" title="Тестовий грім">⚡</button>
+        </div>
+        <button type="button" id="tbVer" aria-haspopup="dialog" aria-expanded="false"></button>
+    </div>
+    <div class="wave-win" id="verWin" role="dialog" aria-labelledby="verTitle">
+        <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+        <div class="ww-body">
+            <button type="button" class="ww-x" id="verClose" aria-label="Закрити">&times;</button>
+            <h2 id="verTitle">WeatherInUkraine</h2>
+            <p>Інтерактивний інструмент порівняльного кліматичного аналізу: показує історичні дані та поточний прогноз для міст України у вигляді графіків. Дані завантажуються в реальному часі з Open-Meteo.</p>
+            <h3>Фічі</h3>
+            <ul>
+                <li>При відкритті сайту віджет і аватарка біля курсора показують погоду у вашому місті.</li>
+                <li>Обрали інше місто: віджет перемикається на нього і показує його погоду та реальне положення сонця (вночі місяця) на небі.</li>
+                <li>Аватарка біля курсора й далі показує погоду у вашому місті.</li>
+            </ul>
+            <h3>Налаштування</h3>
+            <ul>
+                <li>Місто: будь-який населений пункт України (наприклад, Київ).</li>
+                <li>Параметр: максимальна, мінімальна й середня температура (°C), опади (мм), максимальна швидкість вітру (км/год).</li>
+                <li>Роки: порівняння кількох років на одному графіку.</li>
+            </ul>
+            <h3>Графік</h3>
+            <ul>
+                <li>Вигляд добирається автоматично: опади - стовпчики, температура й вітер - лінії.</li>
+                <li>Масштаб - колесом миші; прокрутка - затисканням графіка або повзунком унизу.</li>
+                <li>Кнопка «Скинути масштаб» повертає початковий вигляд.</li>
+            </ul>
+            <p class="ww-ver">Версія <span id="verWinVer"></span><br>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2027<br><a id="verMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></p>
+        </div>
+        <div class="ww-foot">
+            <div class="ww-foot-h">Наші проєкти</div>
+            <button type="button" class="lg-btn" id="lgBtn" aria-label="Antirus-Control" aria-haspopup="dialog">
+                <svg class="lg-ring" viewBox="0 0 64 64" aria-hidden="true"><g><path id="lgGlow1" stroke-width="7" filter="url(#lgBlur1)"/><path id="lgGlow2" stroke-width="3.5" filter="url(#lgBlur2)"/></g></svg>
+                <img class="lg-img" id="lgImg" alt="" width="52" height="52" draggable="false">
+            </button>
+            <button type="button" class="lg-btn" id="lg2Btn" aria-label="BanderiZZation" aria-haspopup="dialog">
+                <svg class="lg-ring" viewBox="0 0 64 64" aria-hidden="true"><g><path id="lg2Glow1" stroke-width="7" filter="url(#lgBlur1)"/><path id="lg2Glow2" stroke-width="3.5" filter="url(#lgBlur2)"/></g></svg>
+                <img class="lg-img" id="lg2Img" alt="" width="52" height="52" draggable="false">
+            </button>
+            <button type="button" class="lg-btn" id="lg3Btn" aria-label="Галерея 4і4" aria-haspopup="dialog">
+                <svg class="lg-ring" viewBox="0 0 64 64" aria-hidden="true"><g><path id="lg3Glow1" stroke-width="7" filter="url(#lgBlur1)"/><path id="lg3Glow2" stroke-width="3.5" filter="url(#lgBlur2)"/></g></svg>
+                <img class="lg-img" id="lg3Img" alt="" width="52" height="52" draggable="false">
+            </button>
+            <button type="button" class="lg-btn" id="lg4Btn" aria-label="Студія 4і4" aria-haspopup="dialog">
+                <svg class="lg-ring" viewBox="0 0 64 64" aria-hidden="true"><g><path id="lg4Glow1" stroke-width="7" filter="url(#lgBlur1)"/><path id="lg4Glow2" stroke-width="3.5" filter="url(#lgBlur2)"/></g></svg>
+                <img class="lg-img" id="lg4Img" alt="" width="52" height="52" draggable="false">
+            </button>
+            <button type="button" class="lg-btn" id="lg5Btn" aria-label="UI/UX_2027 Web Constructor" aria-haspopup="dialog">
+                <svg class="lg-ring" viewBox="0 0 64 64" aria-hidden="true"><g><path id="lg5Glow1" stroke-width="7" filter="url(#lgBlur1)"/><path id="lg5Glow2" stroke-width="3.5" filter="url(#lgBlur2)"/></g></svg>
+                <img class="lg-img" id="lg5Img" alt="" width="52" height="52" draggable="false">
+            </button>
+        </div>
+    </div>
+
+    <div class="wave-win" id="lg2Pop" role="dialog" aria-label="BanderiZZation">
+        <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+        <div class="ww-body">
+            <h2>BanderiZZation!</h2>
+            <p>Платформа Українських фільмів та мультфільмів, які ви ніколи не бачили! А також казуальних ігор з яскравим українським колоритом, гумором та мемами.</p>
+            <a class="ww-link" id="lg2Link" href="https://antiruskontrol.github.io/BanderiZZation/index.html" target="_blank" rel="noopener">Перейти на сайт</a>
+        </div>
+    </div>
+
+    <div class="wave-win" id="lgPop" role="dialog" aria-label="Antirus-Control">
+        <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+        <div class="ww-body">
+            <h2>Antirus-Control</h2>
+            <p>Розширення для браузера: розмиває російськомовний текст на сторінках і пропускає Shorts на YouTube.</p>
+            <a class="ww-link" id="lgLink" href="https://antiruskontrol.github.io/antirus-control/" target="_blank" rel="noopener">Перейти на сайт</a>
+        </div>
+    </div>
+
+        <div class="wave-win" id="lg3Pop" role="dialog" aria-label="Галерея 4і4">
+        <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+        <div class="ww-body">
+            <h2>Галерея 4і4 (1900–1990)</h2>
+            <p>Віртуальна експозиція українських художників ХХ ст. («Чагарники і Чорнобривці»): Малевич, Примаченко, Білокур, Нарбут, Марчук.</p>
+            <a class="ww-link" id="lg3Link" href="https://antiruskontrol.github.io/4i4/exhibitions.html" target="_blank" rel="noopener">Відкрити галерею ↗</a>
+        </div>
+    </div>
+
+    <div class="wave-win" id="lg4Pop" role="dialog" aria-label="Студія 4і4">
+        <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+        <div class="ww-body">
+            <h2>Студія «4і4» · Web &amp; AI</h2>
+            <p>Веб-продакшн повного циклу: розробка сайтів, розширень, інтерактивних галерей та AI-копілотів з українським етно-модерн дизайном.</p>
+            <a class="ww-link" id="lg4Link" href="https://antiruskontrol.github.io/4i4/" target="_blank" rel="noopener">Перейти в студію ↗</a>
+        </div>
+    </div>
+
+    <div class="wave-win" id="lg5Pop" role="dialog" aria-label="UI/UX_2027 Web Constructor">
+        <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+        <div class="ww-body">
+            <h2>UI/UX_2027 Web Constructor</h2>
+            <p>Інтерактивний кастомний конструктор від студії «Чагарники і Чорнобривці»: генерація дизайну, геометрії та логіки кнопок і скелетів сайтів.</p>
+            <a class="ww-link" id="lg5Link" href="https://storage-sand-beta.vercel.app/" target="_blank" rel="noopener">Відкрити конструктор ↗</a>
+        </div>
+    </div>
+<div class="modal" id="hintModal">
+        <div class="wave-win" id="hintWin" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+            <div class="ww-glass"></div>
+        <div class="ww-bg"></div>
+            <div class="ww-body">
+                <button type="button" class="ww-x" id="hintClose" aria-label="Закрити">&times;</button>
+                <h2 id="hintTitle">Як користуватися графіком</h2>
+                <ul>
+                    <li>Колесо миші - масштаб (на телефоні - щипок двома пальцями).</li>
+                    <li>Затисніть графік або повзунок унизу й тягніть - прокрутка.</li>
+                    <li>Кнопка «Скинути масштаб» повертає весь рік.</li>
+                    <li>Порожній маркер і пунктир - це прогноз на сьогодні, а не підсумок дня.</li>
+                </ul>
+                <h3>29 лютого</h3>
+                <p>На графіку 365 днів: 29 лютого пропущено, щоб однакові дати різних років збігалися. Оберіть рік, щоб побачити всі показники того дня для міста <b id="leapCity"></b>:</p>
+                <div id="leapBtns"></div>
+                <div id="leapResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="site-title">
+            <svg class="title-icon" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 5v21h22" stroke="#4b5563" stroke-width="1.4"/>
+                <path d="M8 24l5-3 4-1 6-5" stroke="#facc15" stroke-width="1.4" opacity=".85"/>
+                <path d="M8 21l5-6 4 3 6-9" stroke="#60a5fa" stroke-width="1.6"/>
+                <circle cx="23" cy="9" r="1.6" fill="#60a5fa" stroke="none"/>
+            </svg>
+            <span>Порівняльний аналіз клімату</span>
+            <span class="title-city" id="cityName">Київ</span>
+        </h1>
+        <div class="title-rule"></div>
+
+        <div class="wx">
+            <canvas id="wxCanvas"></canvas>
+            <div class="wx-main">
+                <div class="wx-title" id="wxTitle">Погода зараз</div>
+                <div class="wx-temp" id="wxTemp">--</div>
+                <div class="wx-desc" id="wxDesc">Завантаження...</div>
+                <div class="wx-meta" id="wxMeta"></div>
+            </div>
+            <div class="wx-days" id="wxDays"></div>
+        </div>
+
+        <div class="controls">
+            <div>
+                <label class="control-title" for="citySelect">Оберіть місто</label>
+                <select id="citySelect"></select>
+                <input type="text" id="citySearch" placeholder="Немає у списку? Введіть назву й натисніть Enter" autocomplete="off">
+                <div id="cityHint"></div>
+            </div>
+            <div>
+                <label class="control-title" for="metricSelect">Оберіть погодний параметр</label>
+                <select id="metricSelect">
+                    <option value="precipitation_sum">Кількість опадів (мм) [Стовпчики]</option>
+                    <option value="wind_speed_10m_max">Максимальна швидкість вітру (км/год) [Лінія]</option>
+                    <option value="temperature_2m_max" selected>Максимальна температура (°C) [Лінія]</option>
+                    <option value="temperature_2m_min">Мінімальна температура (°C) [Лінія]</option>
+                    <option value="temperature_2m_mean">Середня температура (°C) [Лінія]</option>
+                </select>
+            </div>
+            <div>
+                <button type="button" id="fetchDataBtn">Оновити графік</button>
+            </div>
+        </div>
+
+        <div class="chart-header">
+            <button type="button" id="hintBtn" class="reset-zoom-btn hint-btn">💡 Підказка</button>
+            <div class="years-bar" title="Оберіть роки для порівняння">
+                <div class="grid-years" id="yearsContainer"></div>
+            </div>
+            <button type="button" id="resetZoomBtn" class="reset-zoom-btn">🔍 Скинути масштаб</button>
+        </div>
+
+        <div class="chart-wrapper">
+            <div id="loader" class="hidden loader">🔄 Завантаження історичних даних з сервера Open-Meteo...</div>
+            <canvas id="weatherChart"></canvas>
+        </div>
+        <div class="scrollbar-container" id="scrollBarContainer">
+            <div class="scrollbar-thumb" id="scrollBarThumb"></div>
+        </div>
+    </div>
+
+    <footer id="siteFooter">
+<div class="hero-btns" role="group" aria-label="Патріотичні кнопки" style="margin-bottom: 14px;">
+    <button type="button" id="honorBtn" class="hero-btn hero-honor">Шана Героям</button>
+    <button type="button" id="gloryBtn" class="hero-btn hero-glory">Слава Героям</button>
+    <button type="button" id="alertBtn" class="hero-btn hero-alert">Тривога в Україні</button>
+</div>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2027<br><a id="footMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></footer>
+    <div id="avatar"><canvas id="avCanvas"></canvas><span id="avLabel"></span></div>
+
+    <script>
+        var CITY = { name: 'Київ', lat: '50.4501', lon: '30.5234' };
+        var VERSION = '1.8.7'; var BUILD_STAMP = '30.12.2026, 16:35';   // дата й час редакції (оновлюється в кожній збірці) // оновлювати разом із шапкою файлу
+        var DEBUG = true;
+        function dbg(marker, info) { if (DEBUG) console.log('[WeatherScope][' + marker + ']', info === undefined ? '' : info); }
+
+        function setCity(city, reason) {
+            CITY = city;
+            document.getElementById('cityName').textContent = city.name;
+            document.title = 'Порівняння погоди: ' + city.name + ' по днях';
+            dbg('setCity', 'причина: ' + reason + ' -> ' + city.name + ' (' + city.lat + ', ' + city.lon + ')');
+            refreshWidget('зміна міста: ' + reason);
+            if (typeof refreshLeap === 'function') refreshLeap('зміна міста: ' + reason);
+        }
+
+
+        // ---------- Міста: "Назва:широта,довгота" ----------
+        var CITIES = {
+            'Київ': 'Київ:50.45,30.52',
+            'АР Крим і Севастополь': 'Сімферополь:44.95,34.10;Севастополь:44.62,33.52;Ялта:44.50,34.17;Керч:45.36,36.47;Євпаторія:45.20,33.37;Феодосія:45.03,35.38',
+            'Вінницька': 'Вінниця:49.23,28.47;Жмеринка:49.04,28.11;Могилів-Подільський:48.45,27.80;Хмільник:49.56,27.97;Гайсин:48.81,29.38',
+            'Волинська': 'Луцьк:50.75,25.33;Ковель:51.22,24.71;Нововолинськ:50.73,24.16',
+            'Дніпропетровська': 'Дніпро:48.46,35.05;Кривий Ріг:47.91,33.39;Кам\'янське:48.51,34.60;Нікополь:47.57,34.40;Павлоград:48.53,35.87;Покров:47.65,34.12;Марганець:47.64,34.63',
+            'Донецька': 'Донецьк:48.00,37.80;Краматорськ:48.72,37.56;Слов\'янськ:48.87,37.62;Маріуполь:47.10,37.54;Бахмут:48.59,38.00;Покровськ:48.28,37.18;Костянтинівка:48.53,37.71',
+            'Житомирська': 'Житомир:50.25,28.66;Бердичів:49.90,28.60;Коростень:50.95,28.64;Новоград-Волинський:50.59,27.62',
+            'Закарпатська': 'Ужгород:48.62,22.30;Мукачево:48.44,22.72;Хуст:48.18,23.30;Берегове:48.20,22.64',
+            'Запорізька': 'Запоріжжя:47.84,35.14;Мелітополь:46.84,35.37;Бердянськ:46.76,36.80;Енергодар:47.50,34.65',
+            'Івано-Франківська': 'Івано-Франківськ:48.92,24.71;Калуш:49.04,24.37;Коломия:48.53,25.04;Яремче:48.45,24.55',
+            'Київська': 'Біла Церква:49.80,30.12;Бровари:50.51,30.79;Бориспіль:50.35,30.95;Ірпінь:50.52,30.25;Буча:50.55,30.21;Вишгород:50.58,30.49;Фастів:50.08,29.92;Васильків:50.18,30.32;Обухів:50.11,30.62;Славутич:51.52,30.75',
+            'Кіровоградська': 'Кропивницький:48.51,32.26;Олександрія:48.67,33.12;Знам\'янка:48.72,32.67',
+            'Луганська': 'Луганськ:48.57,39.31;Сєвєродонецьк:48.95,38.49;Лисичанськ:48.91,38.44;Алчевськ:48.47,38.80',
+            'Львівська': 'Львів:49.84,24.03;Дрогобич:49.35,23.51;Червоноград:50.39,24.23;Стрий:49.26,23.85;Борислав:49.29,23.43;Трускавець:49.28,23.51',
+            'Миколаївська': 'Миколаїв:46.97,32.00;Первомайськ:48.04,30.85;Вознесенськ:47.57,31.33;Южноукраїнськ:47.82,31.18',
+            'Одеська': 'Одеса:46.48,30.73;Ізмаїл:45.35,28.84;Чорноморськ:46.30,30.66;Подільськ:47.75,29.53;Білгород-Дністровський:46.19,30.35',
+            'Полтавська': 'Полтава:49.59,34.55;Кременчук:49.07,33.42;Лубни:50.02,32.99;Миргород:49.97,33.61',
+            'Рівненська': 'Рівне:50.62,26.25;Дубно:50.40,25.74;Вараш:51.35,25.85;Костопіль:50.88,26.45',
+            'Сумська': 'Суми:50.91,34.80;Конотоп:51.24,33.20;Шостка:51.87,33.48;Охтирка:50.31,34.90',
+            'Тернопільська': 'Тернопіль:49.55,25.59;Чортків:49.02,25.80;Кременець:50.10,25.73',
+            'Харківська': 'Харків:49.99,36.23;Ізюм:49.21,37.26;Куп\'янськ:49.71,37.62;Лозова:48.89,36.32;Чугуїв:49.84,36.69',
+            'Херсонська': 'Херсон:46.64,32.62;Нова Каховка:46.76,33.37;Каховка:46.82,33.48',
+            'Хмельницька': 'Хмельницький:49.42,26.99;Кам\'янець-Подільський:48.68,26.58;Шепетівка:50.18,27.06;Нетішин:50.34,26.64',
+            'Черкаська': 'Черкаси:49.44,32.06;Умань:48.75,30.22;Сміла:49.22,31.89;Канів:49.75,31.47',
+            'Чернівецька': 'Чернівці:48.29,25.94;Хотин:48.52,26.50;Новодністровськ:48.58,27.44',
+            'Чернігівська': 'Чернігів:51.49,31.29;Ніжин:51.05,31.89;Прилуки:50.59,32.39;Новгород-Сіверський:51.99,33.26'
+        };
+        var FOUND_GROUP = 'Знайдені за пошуком';
+        var PENDING_SEARCH = null;
+        var citySelect = document.getElementById('citySelect');
+        var cityHint = document.getElementById('cityHint');
+
+        function addCityOption(name, lat, lon, groupLabel) {
+            var g = Array.from(citySelect.querySelectorAll('optgroup')).find(function(x) { return x.label === groupLabel; });
+            if (!g) { g = document.createElement('optgroup'); g.label = groupLabel; citySelect.appendChild(g); }
+            var o = document.createElement('option');
+            o.value = lat + ',' + lon;
+            o.textContent = name;
+            g.appendChild(o);
+            return o;
+        }
+
+        function applyCityFromSelect(reason) {
+            var o = citySelect.options[citySelect.selectedIndex], pr = o.value.split(',');
+            setCity({ name: o.textContent, lat: pr[0], lon: pr[1] }, reason);
+            try { localStorage.setItem('weatherscope_city', JSON.stringify(CITY)); dbg('city', 'збережено вибір у localStorage'); }
+            catch (e) { dbg('city', 'маркер: localStorage недоступний (' + e.message + ')'); }
+            syncURL('вибір міста');
+        }
+
+        function syncURL(reason) {
+            if (!/^https?:$/.test(window.location.protocol)) { dbg('url', 'маркер: ' + reason + ' - адресу не змінено (протокол ' + window.location.protocol + ')'); return; }
+            try {
+                var nm = CITY.name.replace(/\s*\(.*\)\s*$/, ''), u = window.location.pathname + '?city=' + encodeURIComponent(nm) + '&param=' + encodeURIComponent(document.getElementById('metricSelect').value);
+                window.history.replaceState(null, '', u);
+                dbg('url', 'маркер: ' + reason + ' -> ' + u);
+            } catch (e) { dbg('url', 'маркер: не вдалося оновити адресу (' + e.message + ')'); }
+        }
+        function initCities() {
+            Object.keys(CITIES).forEach(function(group) {
+                CITIES[group].split(';').forEach(function(item) {
+                    var a = item.split(':'), c = a[1].split(',');
+                    addCityOption(a[0], c[0], c[1], group);
+                });
+            });
+            var start = CITY;
+            try {
+                var saved = JSON.parse(localStorage.getItem('weatherscope_city') || 'null');
+                if (saved && saved.name && saved.lat && saved.lon) { start = saved; dbg('city', 'маркер: відновлено збережене місто ' + saved.name); }
+            } catch (e) { dbg('city', 'маркер: не вдалося прочитати localStorage (' + e.message + ')'); }
+            var q = new URLSearchParams(window.location.search), qc = (q.get('city') || '').trim(), qp = q.get('param'), metricEl = document.getElementById('metricSelect');
+            if (qp) {
+                var mo = Array.from(metricEl.options).find(function (o) { return o.value === qp; });
+                if (mo) { metricEl.value = qp; dbg('url', 'маркер: параметр з адреси -> ' + qp); }
+                else dbg('url', 'маркер: невідомий param "' + qp + '" в адресі, ігноровано');
+            }
+            if (qc) {
+                var want = qc.toLowerCase(), hit = Array.from(citySelect.options).find(function (o) { return o.textContent.toLowerCase() === want; });
+                if (hit) { var hp = hit.value.split(','); start = { name: hit.textContent, lat: hp[0], lon: hp[1] }; dbg('url', 'маркер: місто з адреси -> ' + hit.textContent); }
+                else { PENDING_SEARCH = qc; dbg('url', 'маркер: міста "' + qc + '" немає у списку, буде пошук за назвою'); }
+            }
+            var val = start.lat + ',' + start.lon;
+            var opt = Array.from(citySelect.options).find(function(o) { return o.value === val; });
+            if (!opt) opt = addCityOption(start.name, start.lat, start.lon, FOUND_GROUP);
+            opt.selected = true;
+            applyCityFromSelect('початкове значення');
+        }
+
+        async function searchCity(q) {
+            dbg('citySearch', 'маркер: Enter у полі пошуку, запит "' + q + '"');
+            cityHint.textContent = 'Пошук...';
+            try {
+                var r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=10&language=uk&countryCode=UA&format=json');
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                var res = (await r.json()).results || [];
+                dbg('citySearch', 'знайдено: ' + res.length);
+                if (!res.length) { cityHint.textContent = 'Нічого не знайдено за запитом "' + q + '".'; return false; }
+                var first = null;
+                res.forEach(function(f) {
+                    var o = addCityOption(f.name + (f.admin1 ? ' (' + f.admin1 + ')' : ''), f.latitude, f.longitude, FOUND_GROUP);
+                    if (!first) first = o;
+                });
+                first.selected = true;
+                cityHint.textContent = res.length > 1 ? 'Знайдено збігів: ' + res.length + '. Інші варіанти — у списку, група «' + FOUND_GROUP + '».' : '';
+                applyCityFromSelect('пошук "' + q + '"');
+                loadWeatherData('обрано місто з пошуку: ' + CITY.name);
+                return true;
+            } catch (e) {
+                console.error('[WeatherScope][error]', e);
+                cityHint.textContent = 'Помилка пошуку: ' + e.message;
+                return false;
+            }
+        }
+
+        citySelect.addEventListener('change', function() {
+            applyCityFromSelect('змінено місто у списку');
+            loadWeatherData('змінено місто: ' + CITY.name);
+        });
+        document.getElementById('citySearch').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && this.value.trim()) searchCity(this.value.trim());
+        });
+
+        var colors = [
+            'rgb(59, 130, 246)',   // 2018 - синій
+            'rgb(250, 204, 21)',   // 2019 - лимонний
+            'rgb(239, 68, 68)',    // 2020 - червоний
+            'rgb(139, 92, 246)',   // 2021 - фіолетовий
+            'rgb(236, 72, 153)',   // 2022 - рожевий
+            'rgb(20, 184, 166)',   // 2023 - бірюзовий
+            'rgb(34, 197, 94)',    // 2024 - зелений
+            'rgb(245, 158, 11)',   // 2025 - помаранчевий
+            'rgb(255, 255, 255)',  // 2026 - білий
+            'rgb(56, 189, 248)'    // 2027 - блакитний неон
+        ];
+
+        // rgb(r, g, b) -> rgba(r, g, b, a)
+        function withAlpha(rgb, a) { return rgb.replace('rgb(', 'rgba(').replace(')', ', ' + a + ')'); }
+
+        var yearsContainer = document.getElementById('yearsContainer');
+        var startYear = 2018, endYear = 2027;
+        for (var year = startYear, ci = 0; year <= endYear; year++, ci++) {
+            var label = document.createElement('label');
+            label.className = 'year-item';
+            label.setAttribute('data-year', year);
+            var checked = (year === 2023 || year === 2025 || year === 2026) ? 'checked' : '';
+            var yc = colors[ci % colors.length];
+            label.style.setProperty('--year-color', yc);
+            label.innerHTML = '<input type="checkbox" value="' + year + '" class="year-checkbox" style="--year-color:' + yc + ';" ' + checked + '> <span>' + year + '</span>';
+            yearsContainer.appendChild(label);
+        }
+
+        var weatherChart = null;
+
+        function highlightYearInList(targetYear) {
+            document.querySelectorAll('.year-item').forEach(function(item) {
+                var y = item.getAttribute('data-year');
+                if (targetYear && y === targetYear.toString()) { item.classList.add('highlighted'); item.classList.remove('dimmed'); }
+                else if (targetYear) { item.classList.remove('highlighted'); item.classList.add('dimmed'); }
+                else { item.classList.remove('highlighted', 'dimmed'); }
+            });
+        }
+
+        // Осі X: 365 днів (2023 не високосний), 29 лютого не використовується
+        function generateYearLabels() {
+            var labels = [], months = ['Січ','Лют','Бер','Квіт','Трав','Черв','Лип','Серп','Верес','Жовт','Лист','Груд'];
+            var date = new Date(2023, 0, 1);
+            while (date.getFullYear() === 2023) { labels.push(date.getDate() + ' ' + months[date.getMonth()]); date.setDate(date.getDate() + 1); }
+            return labels;
+        }
+
+        // ---------- Скролбар ----------
+        var thumb = document.getElementById('scrollBarThumb');
+        var track = document.getElementById('scrollBarContainer');
+
+        function updateScrollbar() {
+            if (!weatherChart) return;
+            var xs = weatherChart.scales.x;
+            var total = weatherChart.data.labels.length - 1;
+            var vis = Math.max(1, xs.max - xs.min);
+            var w = Math.min(100, Math.max(5, (vis / total) * 100));
+            var l = Math.min(100 - w, Math.max(0, (xs.min / total) * 100));
+            thumb.style.width = w + '%';
+            thumb.style.left = l + '%';
+        }
+
+        function scrollChartTo(newMin, reason) {
+            if (!weatherChart) return;
+            var xs = weatherChart.scales.x;
+            var total = weatherChart.data.labels.length - 1;
+            var vis = xs.max - xs.min;
+            if (vis >= total - 1) vis = Math.min(90, Math.floor(total / 2));
+            newMin = Math.round(Math.min(total - vis, Math.max(0, newMin)));
+            dbg('scrollbar', reason + ': видимий діапазон ' + newMin + '..' + Math.round(newMin + vis));
+            weatherChart.options.scales.x.min = newMin;
+            weatherChart.options.scales.x.max = newMin + vis;
+            weatherChart.update('none');
+            updateScrollbar();
+        }
+
+        var drag = null;
+        thumb.addEventListener('pointerdown', function(e) {
+            if (!weatherChart) return;
+            e.stopPropagation();
+            drag = { startX: e.clientX, startMin: weatherChart.scales.x.min };
+            thumb.classList.add('dragging');
+            thumb.setPointerCapture(e.pointerId);
+            dbg('scrollbar', 'маркер: початок перетягування повзунка');
+        });
+        thumb.addEventListener('pointermove', function(e) {
+            if (!drag) return;
+            var total = weatherChart.data.labels.length - 1;
+            scrollChartTo(drag.startMin + ((e.clientX - drag.startX) / track.clientWidth) * total, 'перетягування повзунка');
+        });
+        function endDrag() { if (drag) { drag = null; thumb.classList.remove('dragging'); dbg('scrollbar', 'маркер: кінець перетягування'); } }
+        thumb.addEventListener('pointerup', endDrag);
+        thumb.addEventListener('pointercancel', endDrag);
+        track.addEventListener('pointerdown', function(e) {
+            if (e.target === thumb || !weatherChart) return;
+            var rect = track.getBoundingClientRect();
+            var total = weatherChart.data.labels.length - 1;
+            var vis = weatherChart.scales.x.max - weatherChart.scales.x.min;
+            scrollChartTo(((e.clientX - rect.left) / rect.width) * total - vis / 2, 'клік по доріжці');
+        });
+
+        // Перетягування поля з графіками мишкою
+        var chartWrapEl = document.querySelector('.chart-wrapper');
+        var chartPan = null;
+        if (chartWrapEl) {
+            chartWrapEl.addEventListener('pointerdown', function(e) {
+                if (!weatherChart || e.button !== 0) return;
+                var xs = weatherChart.scales.x;
+                chartPan = { startX: e.clientX, startMin: xs.min, vis: xs.max - xs.min };
+                chartWrapEl.classList.add('panning');
+                chartWrapEl.setPointerCapture(e.pointerId);
+            });
+            chartWrapEl.addEventListener('pointermove', function(e) {
+                if (!chartPan || !weatherChart) return;
+                var total = weatherChart.data.labels.length - 1;
+                var vis = chartPan.vis >= total - 1 ? Math.min(90, Math.floor(total / 2)) : chartPan.vis;
+                var dx = e.clientX - chartPan.startX;
+                var shift = -(dx / Math.max(1, chartWrapEl.clientWidth)) * vis;
+                scrollChartTo(chartPan.startMin + shift, 'перетягування графіка мишкою');
+            });
+            function endChartPan() {
+                if (!chartPan) return;
+                chartPan = null;
+                chartWrapEl.classList.remove('panning');
+            }
+            chartWrapEl.addEventListener('pointerup', endChartPan);
+            chartWrapEl.addEventListener('pointercancel', endChartPan);
+        }
+
+        function makeDataset(label, data, mainColor, chartType, fIdx) {
+            var isF = function (ctx) { return fIdx !== null && ctx.dataIndex === fIdx; };
+            return {
+                label: label, data: data, fIdx: fIdx,
+                borderColor: mainColor,
+                backgroundColor: chartType === 'bar' ? function (ctx) { return withAlpha(mainColor, isF(ctx) ? .25 : .8); } : withAlpha(mainColor, 0.08),
+                borderWidth: 2,
+                pointRadius: function (ctx) { return isF(ctx) ? 5 : 2; },
+                pointHoverRadius: 8,
+                pointBackgroundColor: function (ctx) { return isF(ctx) ? 'rgba(3,7,18,.9)' : mainColor; },
+                pointBorderColor: function (ctx) { return isF(ctx) ? mainColor : '#ffffff'; },
+                pointBorderWidth: function (ctx) { return isF(ctx) ? 2 : 1; },
+                tension: 0.15,
+                clip: false,
+                segment: { borderDash: function (ctx) { return fIdx !== null && ctx.p1DataIndex === fIdx ? [6, 4] : undefined; } }
+            };
+        }
+
+        // ---------- Завантаження даних ----------
+        var loadSeq = 0;
+        async function loadWeatherData(reason) {
+            dbg('load', 'маркер спрацювання: ' + reason);
+            var myLoad = ++loadSeq;
+            var selectedYears = Array.from(document.querySelectorAll('.year-checkbox:checked')).map(function(cb) { return cb.value; });
+            var metricEl = document.getElementById('metricSelect');
+            var selectedMetric = metricEl.value;
+            var metricLabel = metricEl.options[metricEl.selectedIndex].text;
+
+            if (selectedYears.length === 0) {
+                dbg('load', 'маркер: жоден рік не обраний');
+                alert('Будь ласка, оберіть хоча б один рік!');
+                return;
+            }
+
+            document.getElementById('loader').classList.remove('hidden');
+            var datasets = [];
+            var labelsX = generateYearLabels();
+            var chartType = (selectedMetric === 'precipitation_sum') ? 'bar' : 'line';
+            var today = new Date();
+            var todayStr = today.toISOString().split('T')[0];
+
+            try {
+                for (var i = 0; i < selectedYears.length; i++) {
+                    var currentYear = parseInt(selectedYears[i]);
+                    var startDate = currentYear + '-01-01';
+                    var endDate = currentYear + '-12-31';
+                    if (currentYear >= today.getFullYear()) endDate = (todayStr < endDate) ? todayStr : endDate;
+
+                    var isCur = currentYear >= today.getFullYear(), archEnd = endDate, ft = [], fv = [], fDate = null, fIdx = null, times = [], vals = [];
+                    if (isCur) {
+                        var fu = 'https://api.open-meteo.com/v1/forecast?latitude=' + CITY.lat + '&longitude=' + CITY.lon + '&daily=' + selectedMetric + '&past_days=8&forecast_days=1&timezone=auto';
+                        dbg('fetch', 'маркер: поточний рік, останні дні з прогнозного API: ' + fu);
+                        var fr = await fetch(fu, { mode: 'cors' }).catch(function() { throw new Error('Мережева помилка або блокування запиту.'); });
+                        if (!fr.ok) throw new Error('Помилка сервера (прогнозне API) при отриманні останніх днів.');
+                        var fd = await fr.json();
+                        ft = fd.daily.time || []; fv = fd.daily[selectedMetric] || [];
+                        fDate = ft[ft.length - 1];
+                        archEnd = new Date(Date.parse(ft[0] + 'T00:00:00Z') - 86400000).toISOString().split('T')[0];
+                    }
+                    if (archEnd >= startDate) {
+                        var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + CITY.lat + '&longitude=' + CITY.lon + '&start_date=' + startDate + '&end_date=' + archEnd + '&daily=' + selectedMetric + '&timezone=auto';
+                        dbg('fetch', url);
+                        var response = await fetch(url, { mode: 'cors' }).catch(function() { throw new Error('Мережева помилка або блокування запиту.'); });
+                        if (!response.ok) throw new Error('Помилка сервера при отриманні даних за ' + currentYear + ' рік.');
+                        var data = await response.json();
+                        times = (data.daily.time || []).slice(); vals = (data.daily[selectedMetric] || []).slice();
+                    } else dbg('fetch', 'маркер: архів не потрібен для ' + currentYear + ' (кінець архівної частини ' + archEnd + ' раніше за початок року)');
+                    if (isCur) {
+                        for (var q = 0; q < ft.length; q++) { if (ft[q].slice(0, 4) === String(currentYear)) { times.push(ft[q]); vals.push(fv[q]); } }
+                    }
+
+                    var dailyData = [];
+                    for (var j = 0; j < times.length; j++) {
+                        if (times[j].slice(5) === '02-29') { dbg('leap', 'маркер: пропущено ' + times[j]); continue; }
+                        dailyData.push(vals[j]);
+                        if (times[j] === fDate) fIdx = dailyData.length - 1;
+                    }
+                    dbg('data', currentYear + ': отримано ' + vals.length + ' днів, у графіку ' + dailyData.length + (fIdx !== null ? '; сьогодні (прогноз) ' + fDate + ' = ' + vals[times.indexOf(fDate)] + ', індекс ' + fIdx : ''));
+
+                    datasets.push(makeDataset(currentYear.toString(), dailyData, colors[(currentYear - startYear) % colors.length], chartType, fIdx));
+                }
+
+                if (myLoad !== loadSeq) { dbg('load', 'маркер: застарілу відповідь відкинуто (' + reason + ')'); return; }
+                if (weatherChart) weatherChart.destroy();
+
+                var ctx = document.getElementById('weatherChart').getContext('2d');
+                var ttTarget = { x: null, y: null, sideX: 'right', sideY: 'top' };
+                if (Chart.Tooltip && Chart.Tooltip.positioners) {
+                    Chart.Tooltip.positioners.freeSpace = function(items, eventPosition) {
+                        if (!items || !items.length) return false;
+                        var area = this.chart.chartArea;
+                        var w = this.width || 170;
+                        var h = this.height || 100;
+
+                        var sumY = 0, cnt = 0;
+                        for (var i = 0; i < items.length; i++) {
+                            var el = items[i].element;
+                            if (el && !isNaN(el.y)) { sumY += el.y; cnt++; }
+                        }
+                        var avgY = cnt ? (sumY / cnt) : eventPosition.y;
+                        var curX = items[0].element ? items[0].element.x : eventPosition.x;
+
+                        // Гістерезис (перемикаємо кут тільки при впевненому переході за 62% зони, щоб не смикалось)
+                        var normX = (curX - area.left) / Math.max(1, area.right - area.left);
+                        var normY = (avgY - area.top) / Math.max(1, area.bottom - area.top);
+
+                        if (ttTarget.sideX === 'right' && normX > 0.62) ttTarget.sideX = 'left';
+                        else if (ttTarget.sideX === 'left' && normX < 0.38) ttTarget.sideX = 'right';
+
+                        if (ttTarget.sideY === 'top' && normY < 0.38) ttTarget.sideY = 'bottom';
+                        else if (ttTarget.sideY === 'bottom' && normY > 0.62) ttTarget.sideY = 'top';
+
+                        var tx = (ttTarget.sideX === 'right') ? (area.right - w - 18) : (area.left + 18);
+                        var ty = (ttTarget.sideY === 'top') ? (area.top + 16) : (area.bottom - h - 16);
+
+                        ttTarget.x = Math.max(area.left + 8, Math.min(area.right - w - 8, tx));
+                        ttTarget.y = Math.max(area.top + 8, Math.min(area.bottom - h - 8, ty));
+                        return { x: ttTarget.x, y: ttTarget.y };
+                    };
+                }
+
+                var tooltipSpringPlugin = {
+                    id: 'tooltipSpring',
+                    beforeTooltipDraw: function(chart) {
+                        var tt = chart.tooltip;
+                        if (!tt || !tt.opacity || ttTarget.x === null) {
+                            if (tt) tt._phys = null;
+                            return;
+                        }
+                        var now = performance.now();
+                        if (!tt._phys) {
+                            tt._phys = { x: ttTarget.x, y: ttTarget.y, vx: 0, vy: 0, lastT: now };
+                        }
+                        var dt = Math.min(0.05, Math.max(0.004, (now - tt._phys.lastT) / 1000));
+                        tt._phys.lastT = now;
+
+                        // Надкритичне демпфування ("густий кисіль": велика в'язкість, м'яке тяжіння, обмеження пікової швидкості)
+                        var mass = 4.5;
+                        var stiffness = 24;
+                        var damping = 22;
+
+                        var dx = ttTarget.x - tt._phys.x;
+                        var dy = ttTarget.y - tt._phys.y;
+
+                        var ax = (stiffness * dx - damping * tt._phys.vx) / mass;
+                        var ay = (stiffness * dy - damping * tt._phys.vy) / mass;
+
+                        tt._phys.vx += ax * dt;
+                        tt._phys.vy += ay * dt;
+
+                        // Обмежуємо максимальну швидкість (пікселів/сек), щоб прибрати різкий ривок на старті
+                        var maxSpeed = 320;
+                        var speed = Math.hypot(tt._phys.vx, tt._phys.vy);
+                        if (speed > maxSpeed) {
+                            tt._phys.vx = (tt._phys.vx / speed) * maxSpeed;
+                            tt._phys.vy = (tt._phys.vy / speed) * maxSpeed;
+                        }
+
+                        tt._phys.x += tt._phys.vx * dt;
+                        tt._phys.y += tt._phys.vy * dt;
+
+                        tt.x = tt._phys.x;
+                        tt.y = tt._phys.y;
+
+                        if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3 ||
+                            Math.abs(tt._phys.vx) > 0.4 || Math.abs(tt._phys.vy) > 0.4) {
+                            requestAnimationFrame(function() { if (chart && chart.ctx) chart.draw(); });
+                        }
+                    }
+                };
+
+                weatherChart = new Chart(ctx, {
+                    type: chartType,
+                    data: { labels: labelsX, datasets: datasets },
+                    plugins: [tooltipSpringPlugin],
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'nearest', intersect: false },
+                        onHover: function(event, active) {
+                            if (active && active.length > 0) highlightYearInList(weatherChart.data.datasets[active[0].datasetIndex].label);
+                            else highlightYearInList(null);
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#e5e7eb', usePointStyle: true, pointStyle: 'circle',
+                                    generateLabels: function(chart) {
+                                        var original = Chart.defaults.plugins.legend.labels.generateLabels;
+                                        var labels = original.call(this, chart);
+                                        labels.forEach(function(l) {
+                                            var ds = chart.data.datasets[l.datasetIndex];
+                                            l.fillStyle = ds.borderColor; l.strokeStyle = ds.borderColor; l.pointStyle = 'circle';
+                                        });
+                                        return labels;
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                enabled: true, mode: 'nearest', intersect: false, position: 'freeSpace', caretSize: 0,
+                                backgroundColor: 'rgba(17, 24, 39, 0.95)', borderColor: '#4b5563', borderWidth: 1,
+                                padding: 12, boxPadding: 6, usePointStyle: true, caretPadding: 12, caretSize: 8,
+                                animation: { duration: 0 },
+                                callbacks: {
+                                    title: function(items) { return items.length > 0 ? items[0].label : ''; },
+                                    afterBody: function(items) {
+                                        if (!items || items.length === 0) return [];
+                                        var a = items[0], lines = [];
+                                        a.chart.data.datasets.forEach(function(ds, idx) {
+                                            if (idx !== a.datasetIndex) {
+                                                var v = ds.data[a.dataIndex];
+                                                lines.push('  ' + ds.label + ': ' + ((v !== undefined && v !== null) ? v : '-') + (ds.fIdx === a.dataIndex ? ' (прогноз)' : ''));
+                                            }
+                                        });
+                                        return lines;
+                                    },
+                                    labelTextColor: function() { return '#ffffff'; },
+                                    labelColor: function(ctx) {
+                                        var c = ctx.dataset.borderColor;
+                                        return { borderColor: c, backgroundColor: c, borderWidth: 1, borderRadius: 2 };
+                                    },
+                                    label: function(ctx) {
+                                        var v = ctx.raw !== undefined && ctx.raw !== null ? ctx.raw : '-';
+                                        return '▶ ' + ctx.dataset.label + ': ' + v + ' (активний' + (ctx.dataset.fIdx === ctx.dataIndex ? ', прогноз' : '') + ')';
+                                    }
+                                }
+                            },
+                            zoom: {
+                                limits: { x: { minRange: 1 } },
+                                pan: { enabled: false },
+                                zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x', onZoom: updateScrollbar }
+                            }
+                        },
+                        scales: {
+                            x: { offset: true, grid: { color: '#374151' }, ticks: { color: '#9ca3af', maxTicksLimit: 12 } },
+                            y: { grid: { color: '#374151' }, ticks: { color: '#9ca3af' }, title: { display: true, text: metricLabel, color: '#e5e7eb' } }
+                        }
+                    }
+                });
+                updateScrollbar();
+                dbg('chart', 'побудовано: ' + chartType + ', роки: ' + selectedYears.join(', ') + ', параметр: ' + selectedMetric);
+            } catch (error) {
+                console.error('[WeatherScope][error]', error);
+                if (myLoad === loadSeq) alert(error.message);
+            } finally {
+                if (myLoad === loadSeq) document.getElementById('loader').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('weatherChart').addEventListener('mouseleave', function() { highlightYearInList(null); });
+        document.getElementById('resetZoomBtn').addEventListener('click', function() {
+            dbg('zoom', 'маркер: натиснуто "Скинути масштаб"');
+            if (weatherChart) { delete weatherChart.options.scales.x.min; delete weatherChart.options.scales.x.max; weatherChart.resetZoom(); updateScrollbar(); }
+        });
+        document.getElementById('metricSelect').addEventListener('change', function() { syncURL('зміна параметра'); loadWeatherData('змінено параметр: ' + this.value); });
+        document.querySelectorAll('.year-checkbox').forEach(function(cb) {
+            cb.addEventListener('change', function() { loadWeatherData('рік ' + cb.value + (cb.checked ? ' увімкнено' : ' вимкнено')); });
+        });
+        document.getElementById('fetchDataBtn').addEventListener('click', function() { loadWeatherData('кнопка "Оновити графік"'); });
+
+
+        // ================= v1.4.0: погода, аватарка, звуки, фон =================
+        var USER = { name: 'Київ', lat: '50.45', lon: '30.52' };
+        var WX = { kind: null, S: null }, AV = { kind: null, S: null, x: -100, y: -100, tx: -100, ty: -100 };
+        var KIND_TXT = { sun: 'Ясно', moon: 'Ясно (ніч)', partly: 'Мінлива хмарність', cloud: 'Хмарно', rain: 'Дощ', snow: 'Сніг', storm: 'Гроза' };
+        var KIND_EMO = { sun: '☀️', moon: '🌙', partly: '🌤', cloud: '☁️', rain: '🌧', snow: '❄️', storm: '⛈' };
+        var DAYS_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var dpr = window.devicePixelRatio || 1;
+        function hiCanvas(id, w, h) { var cv = document.getElementById(id); cv.width = w * dpr; cv.height = h * dpr; var c = cv.getContext('2d'); c.scale(dpr, dpr); return c; }
+        var avCtx = hiCanvas('avCanvas', 44, 44);
+        var avatarEl = document.getElementById('avatar'), avLabel = document.getElementById('avLabel');
+        var bgCanvas = document.getElementById('bgCanvas'), bgCtx = bgCanvas.getContext('2d');
+        var seasonSel = document.getElementById('seasonSel'), atmoBtn = document.getElementById('atmoBtn');
+
+        function wxKind(c, day) {
+            if (c <= 1) return day ? 'sun' : 'moon';
+            if (c === 2) return day ? 'partly' : 'cloud';
+            if (c <= 48) return 'cloud';
+            if (c <= 67 || (c >= 80 && c <= 82)) return 'rain';
+            if (c <= 77 || c === 85 || c === 86) return 'snow';
+            return 'storm';
+        }
+        function mkState(nd, nf) {
+            var S = { drops: [], flakes: [], bolt: 0, nextBolt: 2, bx: .5 }, i;
+            for (i = 0; i < (nd || 32); i++) S.drops.push({ x: Math.random(), y: Math.random(), v: .6 + Math.random() * .8 });
+            for (i = 0; i < (nf || 22); i++) S.flakes.push({ x: Math.random(), y: Math.random(), v: .1 + Math.random() * .15, p: Math.random() * 6 });
+            return S;
+        }
+        function circ(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); }
+        function cloudShape(c, x, y, s, col) { c.fillStyle = col; circ(c, x, y, 10 * s); circ(c, x + 12 * s, y - 7 * s, 13 * s); circ(c, x + 26 * s, y, 10 * s); c.fillRect(x, y, 26 * s, 10 * s); }
+
+        // ---------- v1.6.2: нове сонце (параметри - змінюйте тут) ----------
+        var SUN_BLUR = 0.2;         // розмиття: частка радіуса диска (0,2 = 20%)
+        var SUN_BRIGHT = 3;         // яскравість (3 = +200%)
+        var SUN_ALPHA = 0.9;        // загальна непрозорість сонця (0,9 = на 10% прозоріше)
+        var SUN_BIG_FAST = true;    // велике сонце через допоміжне полотно (false = старе повільне малювання)
+        var SUN_BIG_SCALE = 0.5;    // роздільність допоміжного полотна великого сонця
+        var AVATAR_SUN_FADE = 0.62; // де починається згасання прозорості до країв спрайта сонця аватарки (0-1 від радіуса)
+        var SUN_PEAK_YELLOW = 0.3;  // наскільки жовтіший піковий колір (0,3 = на 30%)
+        function sunHex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+        function sunMix(a, b, t) { var p = typeof a === 'string' ? sunHex(a) : a, q = typeof b === 'string' ? sunHex(b) : b; return [Math.round(p[0] + (q[0] - p[0]) * t), Math.round(p[1] + (q[1] - p[1]) * t), Math.round(p[2] + (q[2] - p[2]) * t)]; }
+        function sunRgba(v, a) { return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')'; }
+        function sunPeak(h) { return sunMix(h, '#ffd60a', SUN_PEAK_YELLOW); }
+        var SUN_K = [
+            { a: 0,  core: sunHex('#ffd426'), rim: sunHex('#c026d3'), ray: sunHex('#ffd02e'), tip: sunHex('#c026d3'), halo: sunHex('#c026d3') },
+            { a: .45, core: sunHex('#ffe55a'), rim: sunHex('#e879f9'), ray: sunHex('#ffe066'), tip: sunHex('#f0abfc'), halo: sunHex('#e879f9') },
+            { a: .9, core: sunPeak('#fff6c4'), rim: sunPeak('#fde68a'), ray: sunPeak('#fff2a8'), tip: sunPeak('#fde047'), halo: sunPeak('#fde68a') },
+            { a: 1,  core: sunPeak('#fffdf0'), rim: sunPeak('#fef3c7'), ray: sunPeak('#fffbe0'), tip: sunPeak('#fef08a'), halo: sunPeak('#fef3c7') }
+        ];
+        function sunPal(s) {
+            var i = 0, o = {}, k, t;
+            while (i < 2 && s > SUN_K[i + 1].a) i++;
+            t = (s - SUN_K[i].a) / (SUN_K[i + 1].a - SUN_K[i].a);
+            ['core', 'rim', 'ray', 'tip', 'halo'].forEach(function (key) { o[key] = sunMix(SUN_K[i][key], SUN_K[i + 1][key], t); });
+            return o;
+        }
+        // p - цикл дня (0 схід ... 1 захід); перші й останні 5% - швидка зміна, решта 90% - лише 10% зміни
+        function sunS(p) { var e = Math.min(p, 1 - p); if (e < .05) { var x = e / .05; return .9 * x * x * (3 - 2 * x); } return .9 + .1 * ((e - .05) / .45); }
+        var sunDbgKeys = {};
+        function paintSun(c, t, x, y, u, prog, fast) {
+            if (prog === undefined || prog === null || isNaN(prog)) prog = .5;
+            prog = Math.max(0, Math.min(1, prog));
+            var s = sunS(prog), p = sunPal(s), R = 13 * u * (1 + .14 * (1 - s)), big = u > .8, N = big ? 28 : 12, gs = big ? 1 : .4;
+            var pulse = .5 + .5 * Math.sin(t * 1.6), gb = 1 + SUN_BRIGHT * .3, i, tag = big ? 'віджет' : 'аватарка';
+            var key = Math.round(s * 20) + ':' + (prog < .05 || prog > .95 ? 1 : 0);
+            if (sunDbgKeys[tag] !== key) {
+                sunDbgKeys[tag] = key;
+                dbg('sun', 'маркер: сонце (' + tag + ') цикл дня ' + Math.round(prog * 100) + '%, колір s=' + s.toFixed(2) + ', стадія: ' + (prog < .05 || prog > .95 ? 'швидка зміна (схід/захід)' : 'жовто-біле') + ', розмиття ' + SUN_BLUR + ', яскравість ' + SUN_BRIGHT + ', промінів ' + N);
+            }
+            c.save(); c.translate(x, y);
+            c.globalAlpha = c.globalAlpha * SUN_ALPHA; c.globalCompositeOperation = 'lighter';
+            if (!fast && 'filter' in c) c.filter = 'blur(' + (R * SUN_BLUR).toFixed(1) + 'px)';
+            var hg = c.createRadialGradient(0, 0, R * .6, 0, 0, R * (3.4 + .5 * pulse));
+            hg.addColorStop(0, sunRgba(p.halo, Math.min(1, (.45 + (.22 - .45) * s) * (.8 + .3 * pulse) * SUN_BRIGHT * .6))); hg.addColorStop(1, sunRgba(p.halo, 0));
+            c.fillStyle = hg; c.fillRect(-R * 5, -R * 5, R * 10, R * 10);
+            for (i = 0; i < N; i++) {
+                var a = i / N * 6.2832 + t * .045, lg = i % 2 === 0, vary = 1 + .26 * Math.sin(t * 1.3 + i * 1.7) + .12 * Math.sin(t * .7 + i * 3.1);
+                var base = lg ? (R * 1.7 + (i % 4 === 0 ? R * .45 : 0)) : R * .85, L = base * vary * (1 + .1 * (1 - s)), r0 = R + R * .36, w = (lg ? 2.3 : 1.5) * (R / 30) * (big ? 1 : 1.6);
+                var off = Math.sin(t * 1.6 + i * 2.3) * (lg ? R * .24 : R * .12) + (lg ? (i % 4 === 0 ? R * .12 : -R * .1) : 0);
+                c.save(); c.rotate(a);
+                var g = c.createLinearGradient(r0, 0, r0 + L, 0); g.addColorStop(0, sunRgba(p.ray, 1)); g.addColorStop(.6, sunRgba(p.ray, .8)); g.addColorStop(1, sunRgba(p.tip, 0));
+                c.fillStyle = g; if (!fast) { c.shadowColor = sunRgba(p.halo, .9); c.shadowBlur = (6 + 6 * pulse) * gs * gb; }
+                c.beginPath(); c.moveTo(r0, -w); c.quadraticCurveTo(r0 + L * .5, off - w * .5, r0 + L, off * .6); c.quadraticCurveTo(r0 + L * .5, off + w * .5, r0, w); c.closePath(); c.fill();
+                c.restore();
+            }
+            c.shadowColor = sunRgba(p.rim, 1); c.shadowBlur = (14 + 18 * pulse) * gs * gb; c.lineWidth = 1.6; c.strokeStyle = sunRgba(p.rim, .95);
+            c.beginPath(); c.arc(0, 0, R + R * .2, 0, 6.2832); c.stroke(); c.shadowBlur = 0;
+            if (big) { c.setLineDash([2, 5]); c.strokeStyle = sunRgba(p.rim, .5); c.lineWidth = 1; c.beginPath(); c.arc(0, 0, R + R * .55, 0, 6.2832); c.stroke(); c.setLineDash([]); }
+            var dg = c.createRadialGradient(0, 0, R * .05, 0, 0, R);
+            dg.addColorStop(0, sunRgba(sunMix('#ffffff', p.core, .3), 1)); dg.addColorStop(.5, sunRgba(p.core, 1)); dg.addColorStop(1, sunRgba(p.rim, 1));
+            c.fillStyle = dg; c.shadowColor = sunRgba(p.core, 1); c.shadowBlur = (18 + 16 * pulse) * gs * gb;
+            c.beginPath(); c.arc(0, 0, R, 0, 6.2832); c.fill();
+            c.shadowBlur = 0; c.fillStyle = sunRgba(p.core, .6); c.beginPath(); c.arc(0, 0, R * .8, 0, 6.2832); c.fill();
+            c.restore();
+        }
+        // цикл дня для міста користувача (аватарка): 0 схід ... 1 захід
+        function userDayProgress() {
+            if (typeof SunCalc === 'undefined') return .5;
+            var now = new Date(), tm = SunCalc.getTimes(now, +USER.lat, +USER.lon), a = tm.sunrise.getTime(), b = tm.sunset.getTime(), n = now.getTime();
+            if (!(b > a)) return .5;
+            return Math.max(0, Math.min(1, (n - a) / (b - a)));
+        }
+
+        // аватарка біля курсора: сонце статичне - малюється один раз у спрайт і далі лише копіюється
+        var sunSpriteCache = null, sunSpriteCount = 0, sunBigCache = null;
+        function drawSunBody(c, t, x, y, u, prog) {
+            if (u > .8) {
+                if (!SUN_BIG_FAST) { paintSun(c, t, x, y, u, prog); return; }
+                var bhalf = 13 * u * 1.14 * 5.2, bbox = bhalf * 2, bpw = Math.ceil(bbox * SUN_BIG_SCALE);
+                if (!sunBigCache || sunBigCache.pw !== bpw) {
+                    var bcv = sunBigCache ? sunBigCache.cv : document.createElement('canvas');
+                    bcv.width = bpw; bcv.height = bpw;
+                    sunBigCache = { cv: bcv, g: bcv.getContext('2d'), pw: bpw };
+                    dbg('sun', 'маркер: велике сонце - допоміжне полотно ' + bpw + 'x' + bpw + ' px (масштаб ' + SUN_BIG_SCALE + ', без filter на кожній операції)');
+                }
+                var bg2 = sunBigCache.g;
+                bg2.setTransform(1, 0, 0, 1, 0, 0); bg2.clearRect(0, 0, bpw, bpw);
+                bg2.setTransform(bpw / bbox, 0, 0, bpw / bbox, bpw / 2, bpw / 2);
+                paintSun(bg2, t, 0, 0, u, prog, true);
+                c.save();
+                if ('filter' in c) c.filter = 'blur(' + (13 * u * 1.14 * SUN_BLUR * .8).toFixed(1) + 'px)';
+                c.drawImage(sunBigCache.cv, x - bhalf, y - bhalf, bbox, bbox);
+                c.restore();
+                return;
+            }
+            var sc = (c.getTransform ? c.getTransform().a : 1) || 1;
+            if (prog === undefined || prog === null || isNaN(prog)) prog = .5;
+            prog = Math.max(0, Math.min(1, prog));
+            var s = sunS(prog), key = Math.round(s * 50) + ':' + sc.toFixed(2) + ':' + u.toFixed(2), half = 13 * u * 6.5, box = half * 2;
+            if (!sunSpriteCache || sunSpriteCache.key !== key) {
+                var cv = sunSpriteCache ? sunSpriteCache.cv : document.createElement('canvas');
+                cv.width = Math.ceil(box * sc); cv.height = Math.ceil(box * sc);
+                var g = cv.getContext('2d'); g.setTransform(sc, 0, 0, sc, cv.width / 2, cv.height / 2);
+                paintSun(g, 0, 0, 0, u, prog);
+                g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.filter = 'none';
+                var mk = g.createRadialGradient(cv.width / 2, cv.height / 2, 0, cv.width / 2, cv.height / 2, cv.width / 2);
+                mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(AVATAR_SUN_FADE, 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
+                g.fillStyle = mk; g.fillRect(0, 0, cv.width, cv.height); g.restore();
+                sunSpriteCache = { key: key, cv: cv, half: half, box: box }; sunSpriteCount++;
+                dbg('sun', 'маркер: статичний спрайт аватарки перемальовано (круглий край, згасання з ' + AVATAR_SUN_FADE + ') (причина: колір s=' + s.toFixed(2) + ', масштаб ' + sc.toFixed(2) + ', u=' + u.toFixed(2) + '), всього перемальовувань: ' + sunSpriteCount);
+            }
+            c.drawImage(sunSpriteCache.cv, x - sunSpriteCache.half, y - sunSpriteCache.half, sunSpriteCache.box, sunSpriteCache.box);
+        }
+
+        function drawBody(c, kind, t, x, y, u, prog) {
+            if (kind === 'sun') {
+                drawSunBody(c, t, x, y, u, prog);
+            } else {
+                c.save(); c.shadowColor = '#93c5fd'; c.shadowBlur = (8 + 8 * Math.sin(t * 1.5)) * u; c.fillStyle = '#e0e7ff'; circ(c, x, y, 18 * u);
+                c.globalCompositeOperation = 'destination-out'; c.shadowBlur = 0; circ(c, x + 9 * u, y - 5 * u, 16 * u); c.restore();
+            }
+        }
+
+        function drawWx(c, w, h, kind, t, S) {
+            c.clearRect(0, 0, w, h);
+            var u = Math.min(w, h) / 100, cx = w / 2, cy = h * .42, neon = '#facc15', i;
+            if (kind === 'sun' || kind === 'partly') drawBody(c, 'sun', t, kind === 'sun' ? cx : cx - 16 * u, kind === 'sun' ? cy : cy - 8 * u, u, AV.p);
+            if (kind === 'moon') drawBody(c, 'moon', t, cx, cy, u);
+            if (kind === 'partly' || kind === 'cloud' || kind === 'rain' || kind === 'snow' || kind === 'storm') {
+                if (!S.sp || S.spk !== kind) {
+                    S.sp = []; for (i = 0; i < (kind === 'partly' ? 1 : 2); i++) S.sp.push(makeCloudSprite(kind));
+                    S.spk = kind; dbg('avatar', 'маркер: створено м\u2019які хмари аватарки для "' + kind + '"');
+                }
+                c.globalAlpha = kind === 'storm' ? .8 : .6;
+                S.sp.forEach(function (sp, j) {
+                    var dw = w * 1.2 * (kind === 'partly' ? .9 : j ? .75 : 1.05), dh = dw * sp.h / sp.w;
+                    var cx2 = w * (kind === 'partly' ? .6 : j ? .62 : .46) + Math.sin(t * .5 + j * 2) * 3, cy2 = h * (kind === 'partly' ? .62 : j ? .62 : .46) + Math.sin(t * .4 + j) * 1.5;
+                    c.drawImage(sp.cv, cx2 - dw / 2, cy2 - dh / 2, dw, dh);
+                });
+                c.globalAlpha = 1;
+            }
+            if (kind === 'rain' || kind === 'storm') {
+                c.strokeStyle = 'rgba(96,165,250,.8)'; c.lineWidth = 1.5; c.beginPath();
+                S.drops.forEach(function (d) {
+                    d.y += d.v * .02; if (d.y > 1) { d.y = .5; d.x = Math.random(); }
+                    c.moveTo(d.x * w, d.y * h); c.lineTo(d.x * w - 3, d.y * h + 8 * u);
+                });
+                c.stroke();
+            }
+            if (kind === 'snow') {
+                c.fillStyle = '#fff';
+                S.flakes.forEach(function (f) { f.y += f.v * .01; if (f.y > 1) { f.y = .45; f.x = Math.random(); } circ(c, (f.x + Math.sin(t + f.p) * .03) * w, f.y * h, 1.8); });
+            }
+            if (kind === 'storm') {
+                if (t > S.nextBolt) { S.bolt = t + .18; S.nextBolt = t + 2 + Math.random() * 5; S.bx = .3 + Math.random() * .4; }
+                if (t < S.bolt) {
+                    c.save(); c.strokeStyle = '#fef9c3'; c.shadowColor = '#fde047'; c.shadowBlur = 14; c.lineWidth = 2.5; c.beginPath();
+                    var bx = S.bx * w, by = cy + 10 * u;
+                    c.moveTo(bx, by); c.lineTo(bx - 6 * u, by + 18 * u); c.lineTo(bx + 3 * u, by + 20 * u); c.lineTo(bx - 5 * u, by + 40 * u); c.stroke(); c.restore();
+                }
+            }
+        }
+
+        // ---------- віджет на весь блок: хмари випливають, пропливають під текстом і зникають під прогнозом ----------
+        var wxCv = document.getElementById('wxCanvas'), wxBox = document.querySelector('.wx'), offCv = document.createElement('canvas'), wxCtx, offCtx, wxW = 0, wxH = 0;
+        function sizeWx() {
+            wxW = wxBox.clientWidth; wxH = wxBox.clientHeight;
+            [wxCv, offCv].forEach(function (cv) { cv.width = wxW * dpr; cv.height = wxH * dpr; });
+            wxCtx = wxCv.getContext('2d'); offCtx = offCv.getContext('2d');
+            wxCtx.setTransform(dpr, 0, 0, dpr, 0, 0); offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            dbg('widget', 'маркер: змінився розмір віджета -> ' + wxW + 'x' + wxH); measureText();
+        }
+        var CLOUD_RGB = { partly: '200,212,230', cloud: '180,194,214', rain: '135,152,180', storm: '105,116,145', snow: '220,230,244' };
+        var CLOUD_A = { partly: .13, cloud: .15, rain: .18, storm: .24, snow: .16 };
+        function makeCloudSprite(k) {
+            var W = 260 + Math.random() * 180, H = W * .42, pad = H * .6, cv = document.createElement('canvas'), c = cv.getContext('2d'), rgb = CLOUD_RGB[k], N = 11 + Math.floor(Math.random() * 4), P = [], j;
+            var dark = rgb.split(',').map(function (v) { return Math.round(v * .78); }).join(','), light = rgb.split(',').map(function (v) { return Math.min(255, +v + 45); }).join(',');
+            cv.width = Math.ceil(W + 2 * pad); cv.height = Math.ceil(H + 2 * pad);
+            function puff(x, y, r, a, col) {
+                var g = c.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(.55, 'rgba(' + col + ',' + a * .5 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+                c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
+            }
+            for (j = 0; j < N; j++) { var tx = (j + .5) / N, bump = Math.sin(Math.PI * tx); P.push({ x: pad + tx * W, y: pad + H * .66 - bump * H * (.1 + Math.random() * .2), r: H * (.16 + .2 * bump * (.7 + Math.random() * .3)) }); }
+            P.forEach(function (q) { puff(q.x, q.y + q.r * .3, q.r * 1.05, .5, dark); });
+            P.forEach(function (q) { puff(q.x, q.y, q.r, .6, rgb); });
+            P.forEach(function (q) { puff(q.x - q.r * .1, q.y - q.r * .3, q.r * .7, .4, light); });
+            return { cv: cv, w: W + 2 * pad, h: H + 2 * pad, v: 12 + Math.random() * 14, a: CLOUD_A[k] * (.8 + Math.random() * .4) };
+        }
+        // ---------- небо: сонце/місяць за SunCalc, хмари поверх ----------
+        var TXT = [], CEL = null;
+        function measureText() {
+            var b = wxBox.getBoundingClientRect();
+            TXT = [document.querySelector('.wx-main'), document.getElementById('wxDays')].map(function (el) {
+                var r = el.getBoundingClientRect();
+                return { l: r.left - b.left - 24, r: r.right - b.left + 24, t: r.top - b.top - 24, b: r.bottom - b.top + 24 };
+            });
+        }
+        function moonArc(now, la, lo) {
+            var step = 600000, mp = function (ms) { return SunCalc.getMoonPosition(new Date(ms), la, lo).altitude; }, t0 = now.getTime(), a = mp(t0), i;
+            if (a <= 0) return null;
+            var rise = t0, set = t0, max = a;
+            for (i = 0; i < 110 && mp(rise - step) > 0; i++) rise -= step;
+            for (i = 0; i < 110 && mp(set + step) > 0; i++) set += step;
+            for (var ms = rise; ms <= set; ms += step) max = Math.max(max, mp(ms));
+            return { p: (t0 - rise) / Math.max(step, set - rise), a: a, max: max };
+        }
+        function phaseName(ph) {
+            return ph < .03 || ph > .97 ? 'новий' : ph < .22 ? 'молодий (зростає)' : ph < .28 ? 'перша чверть' : ph < .47 ? 'зростаючий' : ph < .53 ? 'повня' : ph < .72 ? 'спадаючий' : ph < .78 ? 'остання чверть' : 'старий (спадає)';
+        }
+        function updateCelestial(reason) {
+            if (typeof SunCalc === 'undefined') { CEL = null; dbg('sky', 'маркер: SunCalc не завантажено, сонце і місяць у запасному режимі (нерухомі)'); return; }
+            var now = new Date(), la = +CITY.lat, lo = +CITY.lon, tm = SunCalc.getTimes(now, la, lo), sp = SunCalc.getPosition(now, la, lo), mi = SunCalc.getMoonIllumination(now);
+            var rise = tm.sunrise.getTime(), set = tm.sunset.getTime(), n = now.getTime(), day = n >= rise && n <= set, msg;
+            CEL = { day: day, phase: mi.phase, moon: null };
+            if (day) {
+                var maxA = SunCalc.getPosition(tm.solarNoon, la, lo).altitude;
+                CEL.p = (n - rise) / (set - rise); CEL.altN = Math.min(1, Math.max(0, sp.altitude / maxA));
+                msg = 'день, сонце на ' + Math.round(CEL.p * 100) + '% шляху';
+            } else {
+                CEL.moon = moonArc(now, la, lo);
+                if (CEL.moon) { CEL.p = CEL.moon.p; CEL.altN = Math.min(1, Math.max(0, CEL.moon.a / CEL.moon.max)); msg = 'ніч, місяць на ' + Math.round(CEL.p * 100) + '% шляху, фаза: ' + phaseName(mi.phase); }
+                else msg = 'ніч, місяць під горизонтом (фаза: ' + phaseName(mi.phase) + ')';
+            }
+            measureText();
+            updateCelestial.n = (updateCelestial.n || 0) + 1;
+            if (reason.indexOf('таймер') !== 0 || updateCelestial.n % 20 === 0) dbg('sky', 'маркер: ' + reason + ' -> ' + msg + ' (місто ' + CITY.name + ')');
+        }
+        function drawMoon(c, x, y, R, phase, t) {
+            var f = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
+            c.save(); c.translate(x, y); if (phase >= .5) c.scale(-1, 1);
+            c.fillStyle = 'rgba(148,163,184,.2)'; circ(c, 0, 0, R);
+            c.fillStyle = '#e0e7ff'; c.shadowColor = '#93c5fd'; c.shadowBlur = 8 + 6 * Math.sin(t * 1.5);
+            if (f > .985) circ(c, 0, 0, R);
+            else if (f > .015) {
+                c.beginPath(); c.moveTo(0, -R); c.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, false);
+                c.ellipse(0, 0, R * Math.abs(1 - 2 * f), R, 0, Math.PI / 2, -Math.PI / 2, f < .5);
+                c.closePath(); c.fill();
+            }
+            c.restore();
+        }
+        // ---------- v1.6.9: зорі вночі + затемнення фону віджета (параметри - змінюйте тут) ----------
+        var STAR_COUNT_DESKTOP = 50;   // зірок на широкому екрані
+        var STAR_COUNT_MOBILE = 25;    // зірок на вузькому екрані
+        var STAR_MOBILE_W = 600;       // ширина віджета (px), нижче якої вважаємо екран вузьким
+        var STAR_BIG = 6;              // скільки зірок з іскрою-хрестиком (5-8)
+        var STAR_FADE_S = 2.5;         // тривалість плавного появи/зникнення (с)
+        var STAR_DARK = 0.38;          // затемнення фону віджета при ясній ночі (0-1)
+        var STAR_MIN_A = 0.25;         // мінімальна яскравість у мерехтінні (макс = 1)
+        var STAR_FLASH_MIN = 5, STAR_FLASH_MAX = 10;   // інтервал між спалахами (с)
+        var STAR = { a: 0, lt: 0, list: null, spr: null, tgt: -1, cnt: 0, onScreen: true, nextFlash: 3, flash: [] };
+        function starSprite(rgb, cross) {
+            var N = cross ? 64 : 32, h = N / 2, cv = document.createElement('canvas'), c, g, lg;
+            cv.width = cv.height = N; c = cv.getContext('2d');
+            g = c.createRadialGradient(h, h, 0, h, h, h);
+            g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.16, 'rgba(' + rgb + ',.95)'); g.addColorStop(.34, 'rgba(' + rgb + ',.4)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+            c.fillStyle = g; c.fillRect(0, 0, N, N);
+            if (cross) {
+                lg = c.createLinearGradient(0, 0, N, 0);
+                lg.addColorStop(0, 'rgba(' + rgb + ',0)'); lg.addColorStop(.5, 'rgba(255,255,255,.9)'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
+                c.fillStyle = lg; c.fillRect(0, h - .6, N, 1.2);
+                lg = c.createLinearGradient(0, 0, 0, N);
+                lg.addColorStop(0, 'rgba(' + rgb + ',0)'); lg.addColorStop(.5, 'rgba(255,255,255,.9)'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
+                c.fillStyle = lg; c.fillRect(h - .6, 0, 1.2, N);
+            }
+            return cv;
+        }
+        function initStars() {
+            var RGB = { w: '255,255,255', b: '170,205,255', y: '255,240,190' }, n = Math.max(STAR_COUNT_DESKTOP, STAR_COUNT_MOBILE), i, p, key, big;
+            STAR.spr = {};
+            Object.keys(RGB).forEach(function (k) { STAR.spr[k] = starSprite(RGB[k], false); STAR.spr[k + 'X'] = starSprite(RGB[k], true); });
+            STAR.list = [];
+            for (i = 0; i < n; i++) {
+                p = Math.random(); key = p < .7 ? 'w' : (p < .9 ? 'b' : 'y'); big = i < STAR_BIG;
+                STAR.list.push({ x: Math.random(), y: Math.random(), r: big ? 1.4 + Math.random() * .4 : .6 + Math.pow(Math.random(), 1.6) * 1.2, big: big, spr: STAR.spr[key + (big ? 'X' : '')], per: 2 + Math.random() * 4, ph: Math.random() * 6.2832 });
+            }
+            dbg('stars', 'маркер: зорі створено (позиції випадкові, фіксовані на сесію): ' + n + ' шт., з іскрою ' + Math.min(STAR_BIG, n));
+        }
+        function starVis(code) { return code <= 1 ? 1 : code === 2 ? .6 : code === 3 ? .2 : (code === 45 || code === 48) ? .1 : 0; }
+        if (window.IntersectionObserver) new IntersectionObserver(function (en) {
+            var v = en[0].isIntersecting;
+            if (v !== STAR.onScreen) { STAR.onScreen = v; dbg('stars', 'маркер: ' + (v ? 'STARS_RESUME -> віджет знову на екрані, зорі малюються' : 'STARS_PAUSE -> віджет поза екраном, зорі не малюються')); }
+        }).observe(wxBox);
+        function drawStars(c, t, w, h) {
+            if (!STAR.list) { initStars(); STAR.lt = t; }
+            var dt = Math.max(0, Math.min(1, t - STAR.lt)), night = CEL ? !CEL.day : WX.kind === 'moon', vis = starVis(WX.code), target = night ? vis : 0, step, why, n, i, s, a, sz, k, f;
+            STAR.lt = t;
+            if (target !== STAR.tgt) {
+                why = night ? 'ніч + хмарність ' + Math.round((1 - vis) * 100) + '% (код погоди ' + WX.code + ')' + (vis === 0 ? ', опади/гроза - зорі не видно' : '') : 'день';
+                dbg('stars', 'маркер: ' + (target > 0 && STAR.tgt <= 0 ? 'STARS_ON' : target === 0 ? 'STARS_OFF' : 'STARS_LEVEL') + ' -> ' + why + ', видимість ' + Math.round(target * 100) + '% (' + CITY.name + ')');
+                STAR.tgt = target;
+            }
+            step = dt / STAR_FADE_S; STAR.a += Math.max(-step, Math.min(step, target - STAR.a));
+            if (STAR.a < .004 || !STAR.onScreen) return;
+            n = w < STAR_MOBILE_W ? STAR_COUNT_MOBILE : STAR_COUNT_DESKTOP;
+            if (n !== STAR.cnt) { STAR.cnt = n; dbg('stars', 'маркер: STARS_COUNT -> ' + n + ' зірок (ширина віджета ' + w + ' px, поріг ' + STAR_MOBILE_W + ' px)'); }
+            c.fillStyle = 'rgba(0,0,0,' + (STAR_DARK * STAR.a).toFixed(3) + ')'; c.fillRect(0, 0, w, h);
+            if (!REDUCED && t >= STAR.nextFlash) {
+                for (i = 0, k = 1 + (Math.random() < .5 ? 1 : 0); i < k; i++) STAR.flash.push({ i: Math.floor(Math.random() * n), t0: t });
+                STAR.nextFlash = t + STAR_FLASH_MIN + Math.random() * (STAR_FLASH_MAX - STAR_FLASH_MIN);
+            }
+            for (i = STAR.flash.length - 1; i >= 0; i--) if (t - STAR.flash[i].t0 > .35) STAR.flash.splice(i, 1);
+            for (i = 0; i < n; i++) {
+                s = STAR.list[i];
+                a = REDUCED ? .75 : STAR_MIN_A + (1 - STAR_MIN_A) * (.5 + .5 * Math.sin(6.2832 * t / s.per + s.ph));
+                sz = s.r * (s.big ? 14 : 6);
+                for (k = 0; k < STAR.flash.length; k++) if (STAR.flash[k].i === i) { f = Math.sin(Math.PI * (t - STAR.flash[k].t0) / .35); a += (1 - a) * f; sz *= 1 + .8 * f; }
+                c.globalAlpha = a * STAR.a;
+                c.drawImage(s.spr, s.x * w - sz / 2, s.y * h - sz / 2, sz, sz);
+            }
+            c.globalAlpha = 1;
+        }
+        function drawWide(t) {
+            var w = wxW, h = wxH, S = WX.S, k = WX.kind, c = wxCtx, o = offCtx, i;
+            if (!w || !h) return;
+            c.clearRect(0, 0, w, h); o.clearRect(0, 0, w, h);
+            drawStars(c, t, w, h);   // v1.6.9: зорі й затемнення фону - під місяцем і хмарами
+            var code = WX.code, cover = code <= 1 ? 0 : code === 2 ? 1 : 2, ck = cover === 0 ? null : cover === 1 ? 'partly' : k, geo = [];
+            if (ck) {
+                if (!S.sp || S.spk !== ck) {
+                    S.sp = []; for (i = 0; i < (ck === 'partly' ? 2 : 4); i++) S.sp.push(makeCloudSprite(ck));
+                    S.spk = ck; dbg('widget', 'маркер: створено ' + S.sp.length + ' хмар для "' + ck + '"');
+                }
+                var n = S.sp.length, span = w + 700;
+                for (i = 0; i < n; i++) {
+                    var sp = S.sp[i], sc = 1 + .04 * Math.sin(t * .15 + i);
+                    geo.push({ sp: sp, x: ((t * sp.v + i * span / n) % span) - 350, y: h * (.16 + ((i * 37) % 50) / 100) - sp.h / 2 + Math.sin(t * .2 + i) * 3, dw: sp.w * sc, dh: sp.h * sc });
+                }
+            }
+            // небесне тіло: вдень лише сонце, вночі лише місяць
+            var body = null, bx = 90, by = h / 2, al = 1;
+            if (cover < 2) {
+                if (CEL) {
+                    body = CEL.day ? 'sun' : (CEL.moon ? 'moon' : null);
+                    if (body) { bx = 50 + CEL.p * (w - 100); by = h * .86 - CEL.altN * h * .62; al = body === 'sun' ? .35 + .65 * Math.sqrt(CEL.altN) : .5 + .5 * Math.sqrt(CEL.altN); }
+                } else body = (k === 'sun' || k === 'partly') ? 'sun' : (k === 'moon' ? 'moon' : null);
+            }
+            if (body) {
+                TXT.forEach(function (r) { if (bx > r.l && bx < r.r && by > r.t && by < r.b) al *= .85; });
+                geo.forEach(function (g) {
+                    var nx = (bx - (g.x + g.dw / 2)) / (g.dw * .33), ny = (by - (g.y + g.dh / 2)) / (g.dh * .15);
+                    al *= 1 - .55 * Math.max(0, 1 - nx * nx - ny * ny);
+                });
+                c.save(); c.globalAlpha = al;
+                if (body === 'sun') drawBody(c, 'sun', t, bx, by, 1.2, (CEL && CEL.day) ? CEL.p : .5); else drawMoon(c, bx, by, 17, CEL ? CEL.phase : .5, t);
+                c.restore();
+            }
+            if (ck) {
+                geo.forEach(function (g) { o.globalAlpha = g.sp.a; o.drawImage(g.sp.cv, g.x, g.y, g.dw, g.dh); });
+                o.globalAlpha = 1;
+                if (cover === 2 && (k === 'rain' || k === 'storm')) {
+                    o.strokeStyle = 'rgba(96,165,250,.8)'; o.lineWidth = 1.5; o.beginPath();
+                    S.drops.forEach(function (d) {
+                        d.y += d.v * .02; if (d.y > 1) { d.y = 0; d.x = Math.random(); }
+                        var dy = h * (.4 + .6 * d.y); o.moveTo(d.x * w, dy); o.lineTo(d.x * w - 3, dy + 9);
+                    });
+                    o.stroke();
+                }
+                if (cover === 2 && k === 'snow') {
+                    o.fillStyle = '#fff';
+                    S.flakes.forEach(function (f) { f.y += f.v * .01; if (f.y > 1) { f.y = 0; f.x = Math.random(); } circ(o, (f.x + Math.sin(t + f.p) * .01) * w, h * (.35 + .65 * f.y), 1.8); });
+                }
+                if (cover === 2 && k === 'storm') {
+                    if (t > S.nextBolt) { S.bolt = t + .18; S.nextBolt = t + 2 + Math.random() * 5; S.bx = .2 + Math.random() * .4; }
+                    if (t < S.bolt) {
+                        o.save(); o.strokeStyle = '#fef9c3'; o.shadowColor = '#fde047'; o.shadowBlur = 14; o.lineWidth = 2.5; o.beginPath();
+                        var lx = S.bx * w, ly = h * .4;
+                        o.moveTo(lx, ly); o.lineTo(lx - 8, ly + 24); o.lineTo(lx + 4, ly + 27); o.lineTo(lx - 7, ly + 55); o.stroke(); o.restore();
+                    }
+                }
+                var g = o.createLinearGradient(0, 0, w, 0);
+                g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(Math.min(.2, 170 / w), 'rgba(0,0,0,1)'); g.addColorStop(.52, 'rgba(0,0,0,1)'); g.addColorStop(.9, 'rgba(0,0,0,0)');
+                o.globalCompositeOperation = 'destination-in'; o.fillStyle = g; o.fillRect(0, 0, w, h); o.globalCompositeOperation = 'source-over';
+                c.drawImage(offCv, 0, 0, w, h);
+            }
+        }
+        sizeWx();
+        if (window.ResizeObserver) new ResizeObserver(sizeWx).observe(wxBox);
+
+        // ---------- погода ----------
+        async function getWx(lat, lon) {
+            var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&wind_speed_unit=ms';
+            dbg('weather', 'запит: ' + u);
+            var r = await fetch(u);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }
+        var wxSeq = 0;
+        async function refreshWidget(reason) {
+            var my = ++wxSeq;
+            updateCelestial(reason);
+            dbg('widget', 'маркер: ' + reason + ' -> ' + CITY.name);
+            document.getElementById('wxTitle').textContent = 'Погода зараз: ' + CITY.name + ' (обране місто)';
+            try {
+                var d = await getWx(CITY.lat, CITY.lon);
+                if (my !== wxSeq) { dbg('widget', 'маркер: застарілу відповідь відкинуто'); return; }
+                var cu = d.current, kind = wxKind(cu.weather_code, cu.is_day);
+                WX.code = cu.weather_code;
+                if (kind !== WX.kind) { WX.kind = kind; WX.S = mkState(110, 70); }
+                document.getElementById('wxTemp').textContent = Math.round(cu.temperature_2m) + '°C';
+                document.getElementById('wxDesc').textContent = KIND_TXT[kind];
+                document.getElementById('wxMeta').textContent = 'Вітер ' + Math.round(cu.wind_speed_10m) + ' м/с · вологість ' + Math.round(cu.relative_humidity_2m) + '%';
+                var html = '';
+                for (var i = 1; i < 5; i++) {
+                    var dt = new Date(d.daily.time[i] + 'T12:00'), k = wxKind(d.daily.weather_code[i], true);
+                    html += '<div class="wx-day">' + DAYS_UA[dt.getDay()] + '<br>' + KIND_EMO[k] + '<br>' + Math.round(d.daily.temperature_2m_max[i]) + '° / ' + Math.round(d.daily.temperature_2m_min[i]) + '°</div>';
+                }
+                document.getElementById('wxDays').innerHTML = html; measureText();
+                dbg('widget', 'малюнок: ' + kind + ' (код ' + cu.weather_code + ')');
+            } catch (e) {
+                console.error('[WeatherScope][error]', e);
+                document.getElementById('wxDesc').textContent = 'Не вдалося отримати погоду.';
+            }
+        }
+        async function refreshAvatar(reason) {
+            try {
+                var d = await getWx(USER.lat, USER.lon), cu = d.current;
+                AV.kind = wxKind(cu.weather_code, cu.is_day); AV.S = AV.S || mkState(); AV.p = userDayProgress();
+                ENV = envFromWx(cu); onEnvChanged(reason);
+                avLabel.textContent = USER.name + ' · ' + Math.round(cu.temperature_2m) + '°';
+                dbg('avatar', 'маркер: ' + reason + ' -> ' + AV.kind + ', місто користувача: ' + USER.name);
+            } catch (e) { console.error('[WeatherScope][error]', e); }
+        }
+
+        // ---------- місто користувача ----------
+        function tickClock() {
+            var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+            document.getElementById('tbDt').textContent = p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' · 📍';
+            document.getElementById('tbCityN').textContent = USER.name;
+        }
+        function nearestCity(lat, lon) {
+            var best = null, bd = 1e9;
+            Object.keys(CITIES).forEach(function (g) {
+                CITIES[g].split(';').forEach(function (it) {
+                    var a = it.split(':'), c = a[1].split(','), dx = c[0] - lat, dy = (c[1] - lon) * Math.cos(lat * Math.PI / 180), dd = dx * dx + dy * dy;
+                    if (dd < bd) { bd = dd; best = a[0]; }
+                });
+            });
+            return best;
+        }
+        function locateUser() {
+            function done(lat, lon, name, reason) {
+                USER = { name: name, lat: lat, lon: lon };
+                dbg('geo', reason + ': ' + name + ' (' + lat + ', ' + lon + ')');
+                tickClock(); refreshAvatar('місто користувача визначено');
+            }
+            if (!navigator.geolocation) { done('50.45', '30.52', 'Київ', 'маркер: геолокація не підтримується, за замовчуванням'); return; }
+            navigator.geolocation.getCurrentPosition(async function (p) {
+                var lat = p.coords.latitude.toFixed(3), lon = p.coords.longitude.toFixed(3), name = null;
+                try {
+                    var r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=uk');
+                    var j = await r.json(); name = j.city || j.locality;
+                } catch (e) { dbg('geo', 'маркер: зворотний геокодинг недоступний (' + e.message + ')'); }
+                done(lat, lon, name || nearestCity(lat, lon), 'геолокацію отримано');
+            }, function (e) { done('50.45', '30.52', 'Київ', 'маркер: геолокацію відхилено або недоступна (' + e.message + '), за замовчуванням'); }, { timeout: 8000, maximumAge: 600000 });
+        }
+
+        // ---------- звуки (Web Audio) ----------
+        var AC = null, A = { on: false, N: [] };
+        // ---------- v1.7.0: погода на локації користувача (джерело для звуків і ефектів екрана) ----------
+        var BIRD_DENS = { spring: 1, summer: .8, autumn: .5, winter: 0 };   // густота птахів за сезоном (взимку птахів немає)
+        var RAIN_LEVEL = { 51: .25, 53: .35, 55: .45, 56: .35, 57: .5, 61: .4, 63: .65, 65: 1, 66: .6, 67: .9, 80: .55, 81: .8, 82: 1 };
+        var SNOW_LEVEL = { 71: .3, 73: .55, 75: .9, 77: .3, 85: .5, 86: .85 };
+        var STORM_LEVEL = { 95: .8, 96: .95, 99: 1 };
+        var ENV = { ready: false, code: 3, kind: 'cloud', wind: 0, temp: 10, isDay: true, precip: 0, rain: false, snow: false, storm: false, level: 0, sunny: false };
+        function envFromWx(cu) {
+            var c = cu.weather_code, e = { ready: true, code: c, wind: +cu.wind_speed_10m || 0, temp: +cu.temperature_2m, isDay: cu.is_day === 1, precip: +cu.precipitation || 0, rain: false, snow: false, storm: false, level: 0 };
+            e.kind = wxKind(c, cu.is_day);
+            if (STORM_LEVEL[c] !== undefined) { e.storm = true; e.rain = true; e.level = STORM_LEVEL[c]; }
+            else if (RAIN_LEVEL[c] !== undefined) { e.rain = true; e.level = RAIN_LEVEL[c]; }
+            else if (SNOW_LEVEL[c] !== undefined) { e.snow = true; e.level = SNOW_LEVEL[c]; }
+            if ((e.rain || e.snow) && e.precip > 0) e.level = Math.max(e.level, Math.min(1, e.precip / 2.5));
+            e.sunny = e.isDay && c <= 2;
+            return e;
+        }
+        function onEnvChanged(reason) {
+            dbg('env', 'маркер: ' + reason + ' -> погода користувача (' + USER.name + '): код ' + ENV.code + ' (' + ENV.kind + '), вітер ' + ENV.wind + ' м/с, ' + ENV.temp + ' °C, ' + (ENV.isDay ? 'день' : 'ніч') + ', опади ' + ENV.precip + ' мм, інтенсивність ' + ENV.level + ', сонячно: ' + (ENV.sunny ? 'так' : 'ні'));
+            applyAudioEnv(reason);
+            fxUpdate(reason);
+        }
+        // план шарів звуку за погодою (чиста функція: легко перевірити)
+        function audioPlan(sn) {
+            var bd = BIRD_DENS[sn] || 0, pl = { rain: ENV.rain ? ENV.level : 0, wind: Math.min(1, ENV.wind / 12) * (ENV.snow ? .8 : 1), muffle: ENV.snow || ENV.code === 45 || ENV.code === 48, thunder: ENV.storm, bird: 0, crick: false, why: {} };
+            if (!ENV.sunny) pl.why.bird = 'не сонячно (' + (ENV.isDay ? 'код ' + ENV.code : 'ніч') + ')';
+            else if (ENV.rain || ENV.snow) pl.why.bird = 'опади';
+            else if (ENV.wind >= 8) pl.why.bird = 'сильний вітер ' + ENV.wind + ' м/с';
+            else if (bd <= 0) pl.why.bird = 'сезон "' + sn + '" без птахів';
+            else pl.bird = bd;
+            pl.crick = !ENV.isDay && ENV.temp >= 12 && ENV.wind < 6 && !ENV.rain && !ENV.snow && sn !== 'winter';
+            if (!pl.crick) pl.why.crick = ENV.isDay ? 'день' : (ENV.rain || ENV.snow) ? 'опади' : ENV.temp < 12 ? 'холодно (' + ENV.temp + ' °C)' : ENV.wind >= 6 ? 'вітер' : 'зима';
+            return pl;
+        }
+        function season() {
+            var v = seasonSel.value; if (v !== 'auto') return v;
+            var m = new Date().getMonth() + 1;
+            return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+        }
+        function noiseBuf(brown) {
+            var n = AC.sampleRate * 3, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0), last = 0;
+            for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; if (brown) { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+            return b;
+        }
+        function loopSrc(buf) { var s = AC.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); A.N.push(s); return s; }
+        function flash() { var f = document.getElementById('flash'); f.style.transition = 'none'; f.style.opacity = .22; setTimeout(function () { f.style.transition = 'opacity .7s'; f.style.opacity = 0; }, 60); }
+
+        function startAtmo() {
+            if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+            AC.resume();
+            A.on = true; A.season = season();
+            A.white = A.white || noiseBuf(false); A.brown = A.brown || noiseBuf(true);
+            A.master = AC.createGain(); A.master.gain.value = 0;
+            A.lp = AC.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.frequency.value = 20000;
+            A.master.connect(A.lp); A.lp.connect(AC.destination);
+            A.master.gain.setTargetAtTime(.8, AC.currentTime, .5);
+            var rs = loopSrc(A.white), hp = AC.createBiquadFilter(), lp = AC.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 900; lp.type = 'lowpass'; lp.frequency.value = 7000;
+            A.rainG = AC.createGain(); A.rainG.gain.value = 0; rs.connect(hp); hp.connect(lp); lp.connect(A.rainG); A.rainG.connect(A.master);
+            var ws = loopSrc(A.brown); A.windF = AC.createBiquadFilter(); A.windF.type = 'bandpass'; A.windF.Q.value = .9;
+            A.windG = AC.createGain(); A.windG.gain.value = 0; ws.connect(A.windF); A.windF.connect(A.windG); A.windG.connect(A.master);
+            var co = AC.createOscillator(), cl = AC.createOscillator(), clg = AC.createGain(), cg = AC.createGain();
+            co.frequency.value = 4300; cl.frequency.value = 16; clg.gain.value = .5; cg.gain.value = .5;
+            A.crickG = AC.createGain(); A.crickG.gain.value = 0;
+            cl.connect(clg); clg.connect(cg.gain); co.connect(cg); cg.connect(A.crickG); A.crickG.connect(A.master); co.start(); cl.start(); A.N.push(co, cl);
+            A.tRain = 0; A.tWind = 0; A.bird = 0; A.birdsOn = false;
+            wander(); chirp(); applyAudioEnv('старт "Атмосфери"');
+            dbg('audio', 'маркер: старт, сезон ' + A.season + ' (звуки за реальною погодою користувача, сезон - лише густота птахів і цвіркунів)');
+        }
+        function stopAtmo() {
+            A.on = false; clearTimeout(A.wT); clearTimeout(A.tT); clearTimeout(A.bT);
+            var m = A.master, ns = A.N, lpf = A.lp; A.N = [];
+            m.gain.setTargetAtTime(0, AC.currentTime, .25);
+            setTimeout(function () { ns.forEach(function (s) { try { s.stop(); } catch (e) { } }); m.disconnect(); if (lpf) lpf.disconnect(); }, 1200);
+            dbg('audio', 'маркер: зупинено');
+        }
+        function wander() {
+            if (!A.on) return;
+            clearTimeout(A.wT);
+            var t = AC.currentTime;
+            var rl = A.tRain ? (Math.random() < .15 ? A.tRain * .3 : A.tRain * (.75 + Math.random() * .5)) : 0, wl = A.tWind ? A.tWind * (.6 + Math.random() * .8) : 0;
+            rl = Math.min(1, rl); wl = Math.min(1, wl);
+            A.rainG.gain.setTargetAtTime(rl * .25, t, 2.5); A.windG.gain.setTargetAtTime(wl * .6, t, 1.8); A.windF.frequency.setTargetAtTime(220 + wl * 700, t, 1.5);
+            dbg('audio', 'маркер: хвиля змін, дощ=' + rl.toFixed(2) + ', вітер=' + wl.toFixed(2));
+            A.wT = setTimeout(wander, 3500 + Math.random() * 6000);
+        }
+        function applyAudioEnv(reason) {
+            if (!A.on || !AC) return;
+            var t = AC.currentTime, sn = A.season = season(), pl = audioPlan(sn);
+            A.tRain = pl.rain; A.tWind = pl.wind; A.bird = pl.bird; A.birdsOn = pl.bird > 0;
+            A.lp.frequency.setTargetAtTime(pl.muffle ? 2600 : 20000, t, 2);
+            A.crickG.gain.setTargetAtTime(pl.crick ? .012 : 0, t, 3);
+            if (pl.thunder) { if (!A.tT) nextThunder(); } else { clearTimeout(A.tT); A.tT = 0; }
+            wander();
+            dbg('audio', 'маркер: ' + reason + ' -> дощ=' + pl.rain.toFixed(2) + (pl.rain ? '' : ' (немає дощу в місті користувача)') + ', вітер=' + pl.wind.toFixed(2) + ' (' + ENV.wind + ' м/с), приглушення=' + (pl.muffle ? 'так (сніг/туман)' : 'ні') + ', гроза/грім=' + (pl.thunder ? 'так (код ' + ENV.code + ')' : 'ні (немає грози)') + ', птахи=' + (pl.bird ? pl.bird + ' (сонячно, сезон ' + sn + ')' : 'ні - ' + pl.why.bird) + ', цвіркуни=' + (pl.crick ? 'так (тепла безвітряна ніч)' : 'ні - ' + pl.why.crick));
+        }
+        function crack(t) {
+            var s = AC.createBufferSource(), hp = AC.createBiquadFilter(), g = AC.createGain();
+            s.buffer = A.white; hp.type = 'highpass'; hp.frequency.value = 1500;
+            g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+            s.connect(hp); hp.connect(g); g.connect(A.master); s.start(t); s.stop(t + .3);
+        }
+        function thunder(near, reason) {
+            if (!AC || !A.on) return;
+            var dist = near ? .1 + Math.random() * .2 : Math.random(), t = AC.currentTime + dist * 2, dur = 4 + Math.random() * 5, dir = Math.random() < .5 ? 1 : -1, peak = (1 - dist * .75) * .9;
+            var s = AC.createBufferSource(), lp = AC.createBiquadFilter(), g = AC.createGain(), pan = AC.createStereoPanner();
+            s.buffer = A.brown; s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 750 - dist * 500;
+            pan.pan.setValueAtTime(.9 * dir, t); pan.pan.linearRampToValueAtTime(-.9 * dir, t + dur);
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .08 + dist * .5);
+            for (var k = 1; k < 4; k++) g.gain.linearRampToValueAtTime(peak * (.3 + Math.random() * .5), t + k * dur / 5);
+            g.gain.exponentialRampToValueAtTime(.001, t + dur);
+            s.connect(lp); lp.connect(g); g.connect(pan); pan.connect(A.master); s.start(t); s.stop(t + dur + .1);
+            if (dist < .45) crack(t);
+            flash();
+            dbg('thunder', 'маркер: ' + reason + '; віддаленість=' + dist.toFixed(2) + ', стерео ' + (dir > 0 ? 'правий -> лівий' : 'лівий -> правий') + ', тривалість ' + dur.toFixed(1) + ' с');
+        }
+        function nextThunder() {
+            clearTimeout(A.tT);
+            if (!A.on || !ENV.storm) { A.tT = 0; return; }
+            var rng = ENV.code === 95 ? [25, 60] : [12, 35];
+            A.tT = setTimeout(function () { if (!A.on || !ENV.storm) { A.tT = 0; return; } thunder(false, 'гроза в місті користувача (код ' + ENV.code + ')'); nextThunder(); }, (rng[0] + Math.random() * (rng[1] - rng[0])) * 1000);
+        }
+        // ---------- v1.7.3: різноманіття птахів (шість видів, синтез у браузері) ----------
+        var BIRD_GAIN = .35;    // загальна гучність птахів
+        var BIRD_SPECIES = { spring: ['robin', 'tit', 'sparrow', 'dove', 'wood'], summer: ['swallow', 'sparrow', 'dove', 'robin', 'tit'], autumn: ['tit', 'sparrow', 'dove', 'robin', 'wood'], winter: [] };
+        function bR(a, b) { return a + Math.random() * (b - a); }
+        function birdTone(o) {
+            var osc = AC.createOscillator(), g = AC.createGain(), p = AC.createStereoPanner(), f = AC.createBiquadFilter(), lpf = o.lp || 9000;
+            osc.type = o.type || 'sine';
+            osc.frequency.setValueAtTime(o.f0, o.t); osc.frequency.exponentialRampToValueAtTime(Math.max(60, o.f1 || o.f0), o.t + o.d);
+            g.gain.setValueAtTime(.0001, o.t); g.gain.exponentialRampToValueAtTime(o.g * o.v * BIRD_GAIN, o.t + Math.min(.02, o.d * .3)); g.gain.exponentialRampToValueAtTime(.0001, o.t + o.d);
+            f.type = 'lowpass'; f.frequency.value = Math.min(lpf, 9000 - 5500 * o.dist); p.pan.value = o.pan;
+            if (o.vib) { var l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(osc.frequency); l.start(o.t); l.stop(o.t + o.d + .05); }
+            osc.connect(g); g.connect(f); f.connect(p); p.connect(A.master); osc.start(o.t); osc.stop(o.t + o.d + .05);
+        }
+        function birdClick(t, gn, pan, v) {
+            var s2 = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+            s2.buffer = A.white; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.2;
+            g.gain.setValueAtTime(gn * v * BIRD_GAIN, t); g.gain.exponentialRampToValueAtTime(.0001, t + .025); p.pan.value = pan;
+            s2.connect(f); f.connect(g); g.connect(p); p.connect(A.master); s2.start(t, Math.random() * .5, .03);
+        }
+        var BIRDS = {
+            sparrow: { n: 'Горобець', d: 'чірік-чірік', f: function (t, p, v, d) { for (var i = 0; i < 4; i++) birdTone({ f0: bR(3100, 3500), f1: 2600, t: t + i * .17 + bR(0, .03), d: .07, g: .2, type: 'triangle', pan: p, lp: 7000, v: v, dist: d }); } },
+            tit: { n: 'Синиця', d: 'ци-ци-пі', f: function (t, p, v, d) { for (var k = 0; k < 2; k++) { var b = t + k * .45; birdTone({ f0: 6200, f1: 5400, t: b, d: .05, g: .11, pan: p, v: v, dist: d }); birdTone({ f0: 6200, f1: 5400, t: b + .09, d: .05, g: .11, pan: p, v: v, dist: d }); birdTone({ f0: 4300, f1: 3800, t: b + .19, d: .1, g: .12, pan: p, v: v, dist: d }); } } },
+            robin: { n: 'Зарянка', d: 'дзвінка трель', f: function (t, p, v, d) { var c = t; for (var i = 0; i < 10; i++) { var f0 = bR(2600, 5400), dd = bR(.04, .12); birdTone({ f0: f0, f1: f0 * bR(.7, 1.4), t: c, d: dd, g: .1, pan: p, vib: [28, 50], v: v, dist: d }); c += dd + bR(.03, .07); } } },
+            dove: { n: 'Припутень', d: 'гу-гу-гууу', f: function (t, p, v, d) { [[0, .22, 420], [.34, .2, 450], [.64, .5, 430]].forEach(function (n) { birdTone({ f0: n[2], f1: n[2] * .97, t: t + n[0], d: n[1], g: .26, pan: p, lp: 1200, vib: [4, 10], v: v, dist: d }); }); } },
+            swallow: { n: 'Ластівка', d: 'швидке щебетання', f: function (t, p, v, d) { for (var i = 0; i < 14; i++) birdTone({ f0: bR(4400, 6000), f1: bR(4000, 6000), t: t + i * .065, d: .045, g: .11, type: 'triangle', pan: p, v: v, dist: d }); } },
+            wood: { n: 'Дятел', d: 'дрібний стукіт', f: function (t, p, v, d) { for (var i = 0; i < 12; i++) birdClick(t + i * .055, .5, p, v * (1 - .5 * d)); } }
+        };
+        function chirp() {
+            clearTimeout(A.bT);
+            if (!A.on) return;
+            if (A.birdsOn && A.bird > 0) {
+                var list = BIRD_SPECIES[A.season] || [];
+                if (list.length) {
+                    var key, tries = 0;
+                    do { key = list[Math.floor(Math.random() * list.length)]; tries++; } while (key === A.lastBird && list.length > 1 && tries < 5);
+                    A.lastBird = key;
+                    var pan = bR(-.9, .9), dist = Math.random(), v = A.bird * (1 - .5 * dist);
+                    BIRDS[key].f(AC.currentTime + .03, pan, v, dist);
+                    dbg('audio', 'маркер: птах "' + BIRDS[key].n + '" (' + BIRDS[key].d + '), панорама ' + pan.toFixed(2) + ', відстань ' + dist.toFixed(2) + ', густота сезону ' + A.bird + ' (' + A.season + ')');
+                }
+            }
+            A.bT = setTimeout(chirp, (2500 + Math.random() * 8500) / Math.max(.3, A.bird || 1));
+        }
+        function toggleAtmo(reason) {
+            if (A.on) stopAtmo(); else startAtmo();
+            atmoBtn.classList.toggle('on', A.on); atmoBtn.textContent = 'Атмосфера: ' + (A.on ? 'увімк.' : 'вимк.');
+            dbg('atmo', 'маркер: ' + reason + ' -> ' + (A.on ? 'увімкнено' : 'вимкнено'));
+        }
+
+        // ---------- v1.7.0: ефекти на екрані (дощ / сніг) за погодою користувача ----------
+        var SCREEN_FX_ON = true;            // false = ефекти екрана вимкнено
+        var SCREEN_RAIN_OPACITY = 0.10;     // максимальна прозорість шару дощу (смуги + краплі)
+        var SCREEN_SNOW_OPACITY = 0.20;     // максимальна прозорість шару снігу
+        var SCREEN_FX_SCALE = 0.5;          // роздільність полотна ефектів відносно екрана
+        var SCREEN_FX_FPS = 30;             // частота оновлення ефектів
+        var FX = { mode: null, level: 0, on: false, last: 0, rain: [], drops: [], snow: [], hideT: 0 };
+        var fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
+        function fxSize() {
+            fxCanvas.width = Math.max(2, Math.round(window.innerWidth * SCREEN_FX_SCALE)); fxCanvas.height = Math.max(2, Math.round(window.innerHeight * SCREEN_FX_SCALE));
+            fxCtx.setTransform(SCREEN_FX_SCALE, 0, 0, SCREEN_FX_SCALE, 0, 0);
+        }
+        function fxInit(mode, lvl) {
+            var w = window.innerWidth, h = window.innerHeight, i, n;
+            fxSize(); FX.rain = []; FX.drops = []; FX.snow = [];
+            if (mode === 'rain') {
+                n = Math.round(30 + 90 * lvl);
+                for (i = 0; i < n; i++) FX.rain.push({ x: Math.random() * (w + 80), y: Math.random() * h, l: 14 + Math.random() * 16, v: 650 + Math.random() * 420 });
+                n = Math.round(4 + 10 * lvl);
+                for (i = 0; i < n; i++) FX.drops.push({ x: Math.random() * w, y: Math.random() * h, r: 1.8 + Math.random() * 3, v: 4 + Math.random() * 10 });
+            } else {
+                n = Math.round(35 + 85 * lvl);
+                for (i = 0; i < n; i++) FX.snow.push({ x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2.6, v: 22 + Math.random() * 40, s: Math.random() * 6.28 });
+            }
+            dbg('fx', 'маркер: частинки створено (' + mode + '): смуг ' + FX.rain.length + ', крапель ' + FX.drops.length + ', сніжинок ' + FX.snow.length);
+        }
+        function fxUpdate(reason) {
+            var mode = (SCREEN_FX_ON && !REDUCED) ? (ENV.rain ? 'rain' : ENV.snow ? 'snow' : null) : null, lvl = ENV.level;
+            clearTimeout(FX.hideT);
+            if (!mode) {
+                if (FX.on) { fxCanvas.style.opacity = 0; FX.hideT = setTimeout(function () { FX.on = false; FX.mode = null; fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight); }, 1000); }
+                dbg('fx', 'маркер: ' + reason + ' -> ефект на екрані вимкнено (' + (!SCREEN_FX_ON ? 'SCREEN_FX_ON = false' : REDUCED ? 'системне "зменшити рух"' : 'немає опадів у місті користувача') + ')');
+                return;
+            }
+            if (FX.mode !== mode || !FX.on || Math.abs(FX.level - lvl) > .15) fxInit(mode, lvl);
+            FX.mode = mode; FX.level = lvl; FX.on = true;
+            var base = mode === 'rain' ? SCREEN_RAIN_OPACITY : SCREEN_SNOW_OPACITY, op = base * (.4 + .6 * lvl);
+            fxCanvas.style.opacity = op.toFixed(3);
+            dbg('fx', 'маркер: ' + reason + ' -> ' + (mode === 'rain' ? 'дощ' : 'сніг') + ' на екрані, інтенсивність ' + lvl + ', прозорість ' + op.toFixed(3) + ' (максимум ' + base + ')');
+        }
+        function drawFx(now) {
+            if (!FX.on) return;
+            if (now - FX.last < 1000 / SCREEN_FX_FPS - 1) return;
+            var dt = Math.min(.1, (now - FX.last) / 1000), w = window.innerWidth, h = window.innerHeight, c = fxCtx, i, p;
+            FX.last = now;
+            c.clearRect(0, 0, w, h);
+            if (FX.mode === 'rain') {
+                c.strokeStyle = 'rgba(215,232,255,.9)'; c.lineWidth = 1.2; c.beginPath();
+                for (i = 0; i < FX.rain.length; i++) {
+                    p = FX.rain[i]; p.y += p.v * dt; p.x -= p.v * dt * .18;
+                    if (p.y > h + 20) { p.y = -20; p.x = Math.random() * (w + 80); }
+                    c.moveTo(p.x, p.y); c.lineTo(p.x + p.l * .18, p.y - p.l);
+                }
+                c.stroke();
+                for (i = 0; i < FX.drops.length; i++) {
+                    p = FX.drops[i]; p.y += p.v * dt * (p.r > 3 ? 1.2 : .6);
+                    if (p.y > h + 10) { p.y = -8; p.x = Math.random() * w; p.r = 1.8 + Math.random() * 3; }
+                    var g = c.createLinearGradient(p.x, p.y - p.r * 7, p.x, p.y); g.addColorStop(0, 'rgba(220,235,255,0)'); g.addColorStop(1, 'rgba(220,235,255,.8)');
+                    c.strokeStyle = g; c.lineWidth = p.r * .55; c.beginPath(); c.moveTo(p.x, p.y - p.r * 7); c.lineTo(p.x, p.y); c.stroke();
+                    var rg = c.createRadialGradient(p.x - p.r * .3, p.y - p.r * .3, 0, p.x, p.y, p.r * 1.4); rg.addColorStop(0, 'rgba(245,250,255,1)'); rg.addColorStop(.5, 'rgba(190,215,245,.6)'); rg.addColorStop(1, 'rgba(170,200,235,0)');
+                    c.fillStyle = rg; c.beginPath(); c.ellipse(p.x, p.y, p.r, p.r * 1.25, 0, 0, 6.2832); c.fill();
+                }
+            } else {
+                c.fillStyle = '#ffffff'; c.beginPath();
+                for (i = 0; i < FX.snow.length; i++) {
+                    p = FX.snow[i]; p.y += p.v * dt; p.s += dt * (.6 + p.r * .2); p.x += Math.sin(p.s) * 14 * dt;
+                    if (p.y > h + 6) { p.y = -6; p.x = Math.random() * w; }
+                    c.moveTo(p.x + p.r, p.y); c.arc(p.x, p.y, p.r, 0, 6.2832);
+                }
+                c.fill();
+            }
+        }
+        window.addEventListener('resize', function () { if (FX.on) fxSize(); });
+
+        // ---------- фон "проліт крізь хмари" ----------
+        var BG = [];
+        for (var bi = 0; bi < 26; bi++) BG.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
+        var BG_SCALE = 0.35;        // внутрішня роздільність полотна фону відносно екрана (1 = як було)
+        var BG_FPS = 30;            // скільки разів на секунду перемальовується фон
+        var bgLast = 0;
+        function sizeBg() {
+            bgCanvas.width = Math.max(2, Math.round(window.innerWidth * BG_SCALE)); bgCanvas.height = Math.max(2, Math.round(window.innerHeight * BG_SCALE));
+            dbg('bg', 'маркер: полотно фону ' + bgCanvas.width + 'x' + bgCanvas.height + ' (екран ' + window.innerWidth + 'x' + window.innerHeight + ', масштаб ' + BG_SCALE + ', ' + BG_FPS + ' fps)');
+        }
+        var BG_COL = { sun: '255,226,160', moon: '150,170,235', partly: '186,200,225', cloud: '160,174,196', rain: '115,145,200', storm: '95,105,150', snow: '230,240,255' };
+        var BG_SPD = { storm: 2, rain: 1.4 };
+        // ---------- v1.8.0: небо за часом доби (висота сонця) ----------
+        var SKY_ON = true;              // false = старе тло (колір за погодою)
+        var SKY_SOURCE = 'user';        // 'user' = небо в місті користувача, 'city' = в місті, обраному на графіку
+        var SKY_MAX_LUM = 0.25;         // макс. яскравість фону під білим текстом (0-1, відносна світність)
+        var SKY_WEATHER_MIX = 1;        // сила впливу погоди на кольори неба (0 = немає)
+        var SKY_UPDATE_MS = 30000;      // як часто перераховувати небо
+        var SKY_K = [   // [висота сонця в градусах, колір верху неба, колір горизонту]
+            [-18, '#03050b', '#070b18'],    // ніч
+            [-12, '#0a0f2a', '#2a1a6a'],    // глибокі сутінки: індиго
+            [-6,  '#2a1f6e', '#b44cff'],    // навігаційні сутінки: неоново-пурпуровий
+            [-2,  '#3d2a8f', '#ff3fb4'],    // цивільні сутінки: неонова малина
+            [0,   '#4a3a9a', '#ff7a2f'],    // схід/захід: помаранчевий
+            [4,   '#5a6bc0', '#ffb13d'],    // золота година: бурштин
+            [10,  '#4f84c4', '#ffd98a'],    // теплий жовтий
+            [25,  '#4f8fd0', '#a9d0f0'],    // день
+            [60,  '#3d7fc9', '#9ccaf0']     // зеніт
+        ];
+        var SKY_W = {   // поправки погоди: d - зменшення насиченості, k - затемнення, t - відтінок, m - частка відтінку
+            sun: { d: 0, k: 0, t: [0, 0, 0], m: 0 }, moon: { d: 0, k: 0, t: [0, 0, 0], m: 0 }, partly: { d: .15, k: .05, t: [130, 140, 155], m: .08 },
+            cloud: { d: .35, k: .12, t: [120, 130, 145], m: .15 }, rain: { d: .5, k: .3, t: [70, 90, 120], m: .25 },
+            storm: { d: .55, k: .45, t: [60, 50, 90], m: .3 }, snow: { d: .3, k: 0, t: [200, 215, 235], m: .25 }
+        };
+        var SKY_FORCE = null, SKY_DEMO = /[?&]skydemo/.test(location.search);
+        var skyM = /[?&]sky=(\d{1,2}):(\d{2})/.exec(location.search); if (skyM) SKY_FORCE = +skyM[1] + (+skyM[2]) / 60;
+        window.SKY_TEST = function (h) { SKY_FORCE = (h === undefined || h === null) ? null : +h; SKY.last = 0; dbg('sky', 'маркер: SKY_TEST(' + h + ') - ' + (SKY_FORCE === null ? 'повернуто реальний час' : 'примусова година ' + SKY_FORCE)); };
+        function skyHex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+        function skyMixC(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+        function skyLum(c) { function f(v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); } return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
+        function skyColorsAt(alt, kind) {
+            var a = Math.max(-18, Math.min(60, alt)), i = 0, w = SKY_W[kind] || SKY_W.sun, mx = SKY_WEATHER_MIX;
+            while (i < SKY_K.length - 2 && a > SKY_K[i + 1][0]) i++;
+            var t = (a - SKY_K[i][0]) / (SKY_K[i + 1][0] - SKY_K[i][0]); t = t * t * (3 - 2 * t);
+            var top = skyMixC(skyHex(SKY_K[i][1]), skyHex(SKY_K[i + 1][1]), t), hor = skyMixC(skyHex(SKY_K[i][2]), skyHex(SKY_K[i + 1][2]), t);
+            function mod(c) {
+                var L = .3 * c[0] + .59 * c[1] + .11 * c[2], d = w.d * mx, o = [L + (c[0] - L) * (1 - d), L + (c[1] - L) * (1 - d), L + (c[2] - L) * (1 - d)];
+                o = o.map(function (v) { return v * (1 - w.k * mx); });
+                return skyMixC(o, w.t, w.m * mx);
+            }
+            top = mod(top); hor = mod(hor);
+            var L2 = (skyLum(top) + skyLum(hor)) / 2, scrim = L2 > SKY_MAX_LUM ? Math.min(.75, 1 - SKY_MAX_LUM / L2) : 0;
+            return { top: top, hor: hor, scrim: scrim, night: Math.max(0, Math.min(1, (-4 - alt) / 8)) };
+        }
+        function skyPhase(alt, morning) {
+            if (alt < -12) return 'ніч'; if (alt < -6) return morning ? 'ранкові сутінки (навігаційні)' : 'вечірні сутінки (навігаційні)';
+            if (alt < 0) return morning ? 'світанок (цивільні сутінки)' : 'захід (цивільні сутінки)'; if (alt < 8) return morning ? 'ранок, золота година' : 'вечір, золота година';
+            return 'день';
+        }
+        var SKY = { last: 0, cur: null, tgt: null, key: '', t: 0 };
+        function skyStep(now) {
+            var dt = SKY.t ? Math.min(.2, (now - SKY.t) / 1000) : 0; SKY.t = now;
+            if (SKY_DEMO) SKY_FORCE = ((now - T0) / 1000 * .8) % 24;
+            if (SKY_FORCE !== null || !SKY.tgt || now - SKY.last >= SKY_UPDATE_MS) {
+                var src = SKY_SOURCE === 'city' ? CITY : USER, d = new Date(), alt, morning = d.getHours() < 12;
+                if (SKY_FORCE !== null) { d.setHours(Math.floor(SKY_FORCE), Math.round((SKY_FORCE % 1) * 60) % 60, 0, 0); morning = SKY_FORCE < 12.7; }
+                if (typeof SunCalc !== 'undefined') { var p = SunCalc.getPosition(d, +src.lat, +src.lon); alt = p.altitude * 180 / Math.PI; morning = p.azimuth < 0; }
+                else alt = 45 * Math.sin(((d.getHours() + d.getMinutes() / 60) - 6) / 12 * Math.PI) - 8;
+                var kind = (SKY_SOURCE === 'city' ? WX.kind : (ENV.ready ? ENV.kind : 'sun')) || 'sun', tg = skyColorsAt(alt, kind);
+                SKY.tgt = tg; SKY.last = now; SKY.alt = alt;
+                var key = skyPhase(alt, morning) + '|' + kind + '|' + Math.round(alt / 4);
+                if (key !== SKY.key) { SKY.key = key; dbg('sky', 'маркер: небо (' + (SKY_SOURCE === 'city' ? 'місто на графіку' : 'місто користувача') + (SKY_FORCE !== null ? ', ТЕСТ ' + SKY_FORCE.toFixed(1) + ' год' : '') + ') висота сонця ' + alt.toFixed(1) + '°, фаза: ' + skyPhase(alt, morning) + ', верх rgb(' + tg.top.map(Math.round) + '), горизонт rgb(' + tg.hor.map(Math.round) + '), підкладка ' + tg.scrim.toFixed(2) + ' (SKY_MAX_LUM ' + SKY_MAX_LUM + '), погода: ' + kind + ' x' + SKY_WEATHER_MIX); }
+            }
+            if (!SKY.cur) SKY.cur = { top: SKY.tgt.top.slice(), hor: SKY.tgt.hor.slice(), scrim: SKY.tgt.scrim, night: SKY.tgt.night };
+            else { var k = SKY_FORCE !== null ? 1 : 1 - Math.exp(-dt / 3); SKY.cur.top = skyMixC(SKY.cur.top, SKY.tgt.top, k); SKY.cur.hor = skyMixC(SKY.cur.hor, SKY.tgt.hor, k); SKY.cur.scrim += (SKY.tgt.scrim - SKY.cur.scrim) * k; SKY.cur.night += (SKY.tgt.night - SKY.cur.night) * k; }
+        }
+        function skyRgb(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+
+        function drawBg(f) {
+            f = f || 1;
+            var W = bgCanvas.width, H = bgCanvas.height, k = WX.kind || 'cloud', col = BG_COL[k], spd = BG_SPD[k] || 1, amp = k === 'sun' ? .16 : .26;
+            if (!SKY_ON && BG.last !== k) { dbg('bg', 'маркер: колір/швидкість фону змінено під погоду "' + k + '" (' + col + '), швидкість x' + spd); BG.last = k; }
+            bgCtx.clearRect(0, 0, W, H);
+            if (SKY_ON) {
+                skyStep(performance.now());
+                var sc = SKY.cur, gr = bgCtx.createLinearGradient(0, 0, 0, H);
+                gr.addColorStop(0, skyRgb(sc.top)); gr.addColorStop(1, skyRgb(sc.hor));
+                bgCtx.fillStyle = gr; bgCtx.fillRect(0, 0, W, H);
+                if (sc.scrim > .005) { bgCtx.fillStyle = 'rgba(6,10,18,' + sc.scrim.toFixed(3) + ')'; bgCtx.fillRect(0, 0, W, H); }
+                var bc = skyMixC(skyMixC(sc.hor, [255, 255, 255], .1), [120, 140, 200], sc.night * .35);
+                col = Math.round(bc[0]) + ',' + Math.round(bc[1]) + ',' + Math.round(bc[2]); amp = sc.night > .5 ? .2 : .14;
+            }
+            BG.forEach(function (b) {
+                b.z += .0006 * spd * f; if (b.z > 1) { b.z = 0; b.x = Math.random() * 2 - 1; b.y = Math.random() * 2 - 1; }
+                var s = b.z, x = W / 2 + b.x * W * s * 1.1, y = H / 2 + b.y * H * s * 1.1, r = (.06 + s * .35) * W, a = Math.sin(Math.PI * s) * amp;
+                var g = bgCtx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+                bgCtx.fillStyle = g; bgCtx.fillRect(x - r, y - r, 2 * r, 2 * r);
+            });
+        }
+
+        // ---------- головний цикл і події ----------
+        var T0 = performance.now();
+        var PERF_LOG = true, perf = { n: 0, w: 0, a: 0, b: 0, x: 0, tot: 0, bg: 0, t0: performance.now() };
+        function loop(now) {
+            var t = (now - T0) / 1000, p0 = performance.now(), p1, p2, p3, p4;
+            if (WX.kind) drawWide(t);
+            p1 = performance.now();
+            if (AV.kind) {
+                AV.x += (AV.tx - AV.x) * .15; AV.y += (AV.ty - AV.y) * .15;
+                avatarEl.style.transform = 'translate(' + AV.x + 'px,' + AV.y + 'px)';
+                drawWx(avCtx, 44, 44, AV.kind, t, AV.S);
+            }
+            p2 = performance.now();
+            if (!REDUCED && now - bgLast >= 1000 / BG_FPS - 1) { drawBg(Math.min(4, (now - bgLast) / 16.667)); bgLast = now; perf.bg++; }
+            p3 = performance.now(); drawFx(now); p4 = performance.now();
+            if (PERF_LOG) {
+                perf.n++; perf.w += p1 - p0; perf.a += p2 - p1; perf.b += p3 - p2; perf.x += p4 - p3; perf.tot += p4 - p0;
+                if (p3 - perf.t0 >= 5000) {
+                    var sec = (p3 - perf.t0) / 1000, f = function (v) { return (v / perf.n).toFixed(2); };
+                    dbg('perf', 'маркер: за ' + sec.toFixed(1) + ' с -> ' + (perf.n / sec).toFixed(1) + ' fps, JS на кадр ' + f(perf.tot) + ' мс (віджет ' + f(perf.w) + ', аватарка ' + f(perf.a) + ', фон ' + f(perf.b) + ', ефекти екрана ' + f(perf.x) + '); фон малювався ' + perf.bg + ' разів (масштаб ' + BG_SCALE + ', ' + BG_FPS + ' fps); велике сонце: ' + (SUN_BIG_FAST ? 'допоміжне полотно x' + SUN_BIG_SCALE : 'вживу'));
+                    perf = { n: 0, w: 0, a: 0, b: 0, x: 0, tot: 0, bg: 0, t0: p4 };
+                }
+            }
+            requestAnimationFrame(loop);
+        }
+        document.addEventListener('mousemove', function (e) { AV.tx = e.clientX + 16; AV.ty = e.clientY + 14; avatarEl.style.opacity = .8; });
+        window.addEventListener('resize', sizeBg);
+        atmoBtn.addEventListener('click', function () { toggleAtmo('кнопка "Атмосфера"'); });
+        document.getElementById('thunderBtn').addEventListener('click', function () { if (!A.on) toggleAtmo('кнопка "Грім" (автозапуск)'); thunder(true, 'тестова кнопка'); });
+        seasonSel.addEventListener('change', function () {
+            dbg('audio', 'маркер: змінено сезон -> ' + seasonSel.value);
+            if (A.on) { stopAtmo(); startAtmo(); }
+        });
+        sizeBg(); bgCanvas.style.opacity = REDUCED ? 0 : 1;
+        dbg('bg', REDUCED ? 'маркер: системний режим "зменшити рух" - фон вимкнено' : 'маркер: динамічний фон увімкнено постійно');
+        setInterval(function () { refreshWidget('таймер 10 хв'); refreshAvatar('таймер 10 хв'); }, 600000);
+        setInterval(function () { updateCelestial('таймер 15 с'); AV.p = userDayProgress(); }, 15000);
+
+        // ---------- v1.6.0: параметри вікон (змінюйте тут) ----------
+        var WIN_OPACITY = 0.69;     // прозорість фону вікон (0-1)
+        var WIN_BREATH = 0.05;      // амплітуда "дихання" прозорості (+-)
+        var WIN_FADE_MS = 1500;     // тривалість повільної появи (задано і в CSS: .wave-win.show, 1.5s)
+        var WAVE_SCALE_BG = 4;      // сила хвиль для рамки/фону вікна (px)
+        var WAVE_SCALE_TX = 3.5;    // сила хвиль для тексту (px)
+        var SWAY_PX = 1.5;          // амплітуда похитування рядків (px)
+        var WIN_GLASS_BLUR = 16;    // розмиття "матового скла" під вікнами (px), щоб текст сторінки не проступав
+        var WIN_GLASS_TINT = 0.5;   // затемнення скла (0-1)
+        document.documentElement.style.setProperty('--swp', SWAY_PX);
+        document.documentElement.style.setProperty('--wwg-blur', WIN_GLASS_BLUR + 'px'); document.documentElement.style.setProperty('--wwg-tint', WIN_GLASS_TINT);
+        document.querySelector('#waveBg feDisplacementMap').setAttribute('scale', WAVE_SCALE_BG);
+        document.querySelector('#waveTx feDisplacementMap').setAttribute('scale', WAVE_SCALE_TX);
+        dbg('win', 'маркер: параметри вікон -> прозорість ' + WIN_OPACITY + ' +-' + WIN_BREATH + ', поява ' + WIN_FADE_MS + ' мс, хвилі ' + WAVE_SCALE_BG + '/' + WAVE_SCALE_TX + ', похитування ' + SWAY_PX + ' px, матове скло ' + WIN_GLASS_BLUR + ' px / затемнення ' + WIN_GLASS_TINT);
+
+        // ---------- керування вікнами та анімація хвиль ----------
+        var wtBg = document.getElementById('wtBg'), wtTx = document.getElementById('wtTx');
+        var verWin = document.getElementById('verWin'), hintWin = document.getElementById('hintWin'), hintModal = document.getElementById('hintModal');
+        var tbVerBtn = document.getElementById('tbVer');
+        var openWins = {}, waveRaf = 0, lastFx = 0;
+        function waveTick(now) {
+            var keys = Object.keys(openWins);
+            if (!keys.length) { waveRaf = 0; return; }
+            var t = now / 1000;
+            if (!REDUCED && now - lastFx > 50) {
+                lastFx = now;
+                wtBg.setAttribute('baseFrequency', (0.008 + 0.002 * Math.sin(t * .3)).toFixed(5) + ' ' + (0.02 + 0.005 * Math.cos(t * .22)).toFixed(5));
+                wtTx.setAttribute('baseFrequency', (0.011 + 0.003 * Math.sin(t * .6 + 1)).toFixed(5) + ' ' + (0.028 + 0.006 * Math.cos(t * .5)).toFixed(5));
+            }
+            keys.forEach(function (k) {
+                var o = openWins[k], v = WIN_OPACITY + (REDUCED ? 0 : WIN_BREATH * Math.sin(t * 1.1 + o.ph));
+                o.bg.style.opacity = Math.max(0, Math.min(1, v)).toFixed(3);
+            });
+            waveRaf = requestAnimationFrame(waveTick);
+        }
+        function winShow(id, win, overlay, reason) {
+            if (openWins[id]) return;
+            openWins[id] = { bg: win.querySelector('.ww-bg'), ph: Math.random() * 6 };
+            win.classList.add('show'); if (overlay) overlay.classList.add('show');
+            if (!waveRaf) waveRaf = requestAnimationFrame(waveTick);
+            dbg('win', 'маркер: вікно "' + id + '" відкрито - ' + reason + ' | рамка: хвилі ' + WAVE_SCALE_BG + ' px, текст: хвилі ' + WAVE_SCALE_TX + ' px, ореол увімкнено, смуги фону вимкнено');
+        }
+        function winHide(id, win, overlay, reason) {
+            if (!openWins[id]) return;
+            delete openWins[id];
+            win.classList.remove('show'); if (overlay) overlay.classList.remove('show');
+            dbg('win', 'маркер: вікно "' + id + '" закрито - ' + reason);
+        }
+        function verOpen(reason) { document.getElementById('verWinVer').textContent = VERSION + ' ' + BUILD_STAMP; dbg('ver', 'маркер: вікно версії - показано версію ' + VERSION + ' ' + BUILD_STAMP + ', розділ "Фічі", підпис розробника і пошту (' + reason + ')'); winShow('ver', verWin, null, reason); tbVerBtn.classList.add('on'); tbVerBtn.setAttribute('aria-expanded', 'true'); }
+        function verClose(reason) { lgHide('вікно версії закрито: ' + reason); winHide('ver', verWin, null, reason); tbVerBtn.classList.remove('on'); tbVerBtn.setAttribute('aria-expanded', 'false'); }
+        function hintOpen(reason) { verClose('відкрито вікно підказки'); document.getElementById('leapCity').textContent = CITY.name; winShow('hint', hintWin, hintModal, reason); }
+        function hintClose(reason) { winHide('hint', hintWin, hintModal, reason); }
+
+        // ---------- кнопки-лого (Antirus-Control, BanderiZZation) ----------
+        var LOGO_NEON = '#00ff41';      // колір зеленого сяйва лого Antirus-Control (виміряно зі сторінки Antirus-Control)
+        var LOGO2_NEON = '#ff4df0';     // колір сяйва лого BanderiZZation
+        var LOGO_GLOW_BLUR = 1.2;       // сила розмиття сяйва (1 = базове, 1,2 = +20%)
+        var LOGO_GLOW_ALPHA = 1;        // яскравість сяйва (множник прозорості шарів)
+        var LOGO_POP_DELAY = 0;         // мс до появи меню з описом після наведення на лого (0 = одразу)
+        var LOGO_POP_FADE_MS = 750;     // тривалість проявлення меню (мс)
+        var LOGO_LINK = 'https://antiruskontrol.github.io/antirus-control/';                 // куди веде клік по лого Antirus-Control
+        var LOGO2_LINK = 'https://antiruskontrol.github.io/BanderiZZation/index.html';       // куди веде клік по лого BanderiZZation
+        var LOGO_GLOW_RADIUS = 4.2;     // скруглення кутів сяйва восьмикутника (px у шкалі кнопки 64x64)
+        var LOGO_OCT = { l: 8.44, t: 8.44, r: 55.56, b: 55.56, cut: 13.43 };   // межі восьмикутника логотипа Antirus у кнопці 64x64
+        var LOGO2_R = 24;               // радіус кругового сяйва лого BanderiZZation (px у шкалі кнопки 64x64)
+        var LOGO_URL = './assets/logo-1.png';
+        var LOGO2_URL = './assets/logo-2.png';   // замінити на справжній PNG з прозорістю, коли буде
+        var lgBtn = document.getElementById('lgBtn'), lgPop = document.getElementById('lgPop'), lg2Btn = document.getElementById('lg2Btn'), lg2Pop = document.getElementById('lg2Pop');
+        document.getElementById('lgImg').src = LOGO_URL; document.getElementById('lg2Img').src = LOGO2_URL;
+        document.documentElement.style.setProperty('--lg-neon', LOGO_NEON);
+        lgBtn.style.setProperty('--lg-neon', LOGO_NEON); lg2Btn.style.setProperty('--lg-neon', LOGO2_NEON);
+        lgPop.style.setProperty('--lg-fade', LOGO_POP_FADE_MS + 'ms'); lg2Pop.style.setProperty('--lg-fade', LOGO_POP_FADE_MS + 'ms');
+        document.getElementById('lgLink').href = LOGO_LINK; document.getElementById('lg2Link').href = LOGO2_LINK;
+        var LOGO3_URL = './assets/logo-3.webp', LOGO3_NEON = '#fbbf24', LOGO3_LINK = 'https://antiruskontrol.github.io/4i4/exhibitions.html';
+        var LOGO4_URL = './assets/logo-3.webp', LOGO4_NEON = '#38bdf8', LOGO4_LINK = 'https://antiruskontrol.github.io/4i4/';
+        var LOGO5_URL = './assets/logo-5.webp',  LOGO5_NEON = '#a855f7', LOGO5_LINK = 'https://storage-sand-beta.vercel.app/';
+        var lg3Btn = document.getElementById('lg3Btn'), lg3Pop = document.getElementById('lg3Pop');
+        var lg4Btn = document.getElementById('lg4Btn'), lg4Pop = document.getElementById('lg4Pop');
+        var lg5Btn = document.getElementById('lg5Btn'), lg5Pop = document.getElementById('lg5Pop');
+        document.getElementById('lg3Img').src = LOGO3_URL;
+        document.getElementById('lg4Img').src = LOGO4_URL;
+        document.getElementById('lg5Img').src = LOGO5_URL;
+        lg3Btn.style.setProperty('--lg-neon', LOGO3_NEON); lg3Pop.style.setProperty('--lg-fade', LOGO_POP_FADE_MS + 'ms');
+        lg4Btn.style.setProperty('--lg-neon', LOGO4_NEON); lg4Pop.style.setProperty('--lg-fade', LOGO_POP_FADE_MS + 'ms');
+        lg5Btn.style.setProperty('--lg-neon', LOGO5_NEON); lg5Pop.style.setProperty('--lg-fade', LOGO_POP_FADE_MS + 'ms');
+        ['lg3Glow1', 'lg3Glow2', 'lg4Glow1', 'lg4Glow2', 'lg5Glow1', 'lg5Glow2'].forEach(function (id) { document.getElementById(id).setAttribute('d', circlePath(LOGO2_R)); });
+        ['lg3Glow1', 'lg4Glow1', 'lg5Glow1'].forEach(function (id) { document.getElementById(id).setAttribute('opacity', Math.min(1, .6 * LOGO_GLOW_ALPHA)); });
+        ['lg3Glow2', 'lg4Glow2', 'lg5Glow2'].forEach(function (id) { document.getElementById(id).setAttribute('opacity', Math.min(1, .8 * LOGO_GLOW_ALPHA)); });
+        function octPath() {
+            var o = LOGO_OCT, V = [[o.l + o.cut, o.t], [o.r - o.cut, o.t], [o.r, o.t + o.cut], [o.r, o.b - o.cut], [o.r - o.cut, o.b], [o.l + o.cut, o.b], [o.l, o.b - o.cut], [o.l, o.t + o.cut]], n = V.length, d = '', i;
+            function toward(p, q) { var dx = p[0] - q[0], dy = p[1] - q[1], l = Math.sqrt(dx * dx + dy * dy); return [q[0] + dx / l * LOGO_GLOW_RADIUS, q[1] + dy / l * LOGO_GLOW_RADIUS]; }
+            for (i = 0; i < n; i++) {
+                var a = V[(i + n - 1) % n], b = V[i], c = V[(i + 1) % n], st = toward(a, b), en = toward(c, b);
+                d += (i ? 'L' : 'M') + st[0].toFixed(2) + ' ' + st[1].toFixed(2) + 'Q' + b[0] + ' ' + b[1] + ' ' + en[0].toFixed(2) + ' ' + en[1].toFixed(2);
+            }
+            return d + 'Z';
+        }
+        function circlePath(r) { return 'M' + (32 - r) + ' 32a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0Z'; }
+        document.getElementById('lgGlow1').setAttribute('d', octPath()); document.getElementById('lgGlow2').setAttribute('d', octPath());
+        document.getElementById('lg2Glow1').setAttribute('d', circlePath(LOGO2_R)); document.getElementById('lg2Glow2').setAttribute('d', circlePath(LOGO2_R));
+        ['lgGlow1', 'lg2Glow1'].forEach(function (id) { document.getElementById(id).setAttribute('opacity', Math.min(1, .6 * LOGO_GLOW_ALPHA)); });
+        ['lgGlow2', 'lg2Glow2'].forEach(function (id) { document.getElementById(id).setAttribute('opacity', Math.min(1, .8 * LOGO_GLOW_ALPHA)); });
+        document.getElementById('lgStd1').setAttribute('stdDeviation', (2.6 * LOGO_GLOW_BLUR).toFixed(2)); document.getElementById('lgStd2').setAttribute('stdDeviation', (1.3 * LOGO_GLOW_BLUR).toFixed(2));
+        dbg('logo', 'маркер: логотипи вбудовано (Antirus ' + LOGO_URL.length + ' симв., BanderiZZation ' + LOGO2_URL.length + ' симв.), неон ' + LOGO_NEON + ' / ' + LOGO2_NEON + ', розмиття x' + LOGO_GLOW_BLUR + ', яскравість x' + LOGO_GLOW_ALPHA);
+
+        var LOGOS = [
+            { name: 'Antirus-Control', key: 'logo', btn: lgBtn, pop: lgPop, link: LOGO_LINK, neon: LOGO_NEON, sh: 0, hd: 0 },
+            { name: 'BanderiZZation', key: 'logo2', btn: lg2Btn, pop: lg2Pop, link: LOGO2_LINK, neon: LOGO2_NEON, sh: 0, hd: 0 },
+            { name: 'Галерея 4і4', key: 'logo3', btn: lg3Btn, pop: lg3Pop, link: LOGO3_LINK, neon: LOGO3_NEON, sh: 0, hd: 0 },
+            { name: 'Студія 4і4', key: 'logo4', btn: lg4Btn, pop: lg4Pop, link: LOGO4_LINK, neon: LOGO4_NEON, sh: 0, hd: 0 },
+            { name: 'UI/UX_2027 Constructor', key: 'logo5', btn: lg5Btn, pop: lg5Pop, link: LOGO5_LINK, neon: LOGO5_NEON, sh: 0, hd: 0 }
+        ];
+        function logoPlace(L) {
+            var vr = verWin.getBoundingClientRect(), br = L.btn.getBoundingClientRect(), pw = L.pop.offsetWidth || 300, narrow = vr.left < pw + 34;
+            if (narrow) { L.pop.style.top = (vr.bottom + 10) + 'px'; L.pop.style.bottom = 'auto'; L.pop.style.right = '20px'; L.pop.style.left = 'auto'; }
+            else { L.pop.style.left = 'auto'; L.pop.style.top = 'auto'; L.pop.style.right = (window.innerWidth - vr.left + 14) + 'px'; L.pop.style.bottom = Math.max(10, window.innerHeight - br.bottom) + 'px'; }
+            dbg('logo', 'маркер: меню "' + L.name + '" розміщено ' + (narrow ? 'під вікном версії (вузький екран)' : 'зліва від вікна версії'));
+        }
+        function logoHide(L, reason) { if (!openWins[L.key]) return; winHide(L.key, L.pop, null, reason); L.btn.classList.remove('on'); }
+        function logoShow(L, reason) {
+            if (openWins[L.key]) return;
+            LOGOS.forEach(function (o) { if (o !== L) logoHide(o, 'відкрито меню "' + L.name + '"'); });
+            logoPlace(L); winShow(L.key, L.pop, null, reason + ' [' + L.name + ']'); L.btn.classList.add('on');
+        }
+        function lgHide(reason) { if (!LOGOS) return; LOGOS.forEach(function (o) { logoHide(o, reason); }); }
+        LOGOS.forEach(function (L) {
+            L.btn.addEventListener('mouseenter', function () {
+                clearTimeout(L.hd);
+                if (LOGO_POP_DELAY > 0) L.sh = setTimeout(function () { logoShow(L, 'наведення на лого ' + LOGO_POP_DELAY + ' мс'); }, LOGO_POP_DELAY); else logoShow(L, 'наведення на лого (миттєво)');
+                dbg('logo', 'маркер: наведення на лого "' + L.name + '" - сяйво ' + L.neon + ', таймер ' + LOGO_POP_DELAY + ' мс');
+            });
+            L.btn.addEventListener('mouseleave', function () { clearTimeout(L.sh); L.hd = setTimeout(function () { logoHide(L, 'курсор залишив лого'); }, 450); });
+            L.btn.addEventListener('click', function (e) {
+                e.stopPropagation(); clearTimeout(L.sh);
+                var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+                if (touch && !openWins[L.key]) { logoShow(L, 'перший дотик (сенсорний екран, наведення немає)'); return; }
+                dbg('logo', 'маркер: клік по лого "' + L.name + '" -> миттєвий перехід на сайт ' + L.link);
+                window.open(L.link, '_blank', 'noopener');
+            });
+            L.pop.addEventListener('mouseenter', function () { clearTimeout(L.hd); });
+            L.pop.addEventListener('mouseleave', function () { L.hd = setTimeout(function () { logoHide(L, 'курсор залишив меню'); }, 450); });
+            L.pop.querySelector('a').addEventListener('click', function () { dbg('logo', 'маркер: клік по "Перейти на сайт" (' + L.name + ') -> ' + this.href); });
+        });
+
+        var verHoverCap = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches), verHd = 0;
+        tbVerBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (verHoverCap) { if (!openWins.ver) verOpen('клік по версії v' + VERSION); return; }   // на ПК вікно вже відкрите наведенням
+            if (openWins.ver) verClose('повторний дотик по версії'); else verOpen('дотик по версії v' + VERSION);
+        });
+        if (verHoverCap) {
+            tbVerBtn.addEventListener('mouseenter', function () { clearTimeout(verHd); if (!openWins.ver) verOpen('наведення на версію v' + VERSION + ' (без кліку)'); });
+            [tbVerBtn, verWin, lgPop, lg2Pop, lg3Pop, lg4Pop, lg5Pop].forEach(function (el) {
+                el.addEventListener('mouseenter', function () { clearTimeout(verHd); });
+                el.addEventListener('mouseleave', function () { clearTimeout(verHd); verHd = setTimeout(function () { verClose('курсор залишив кнопку версії та вікна'); }, 450); });
+            });
+        }
+        document.getElementById('verClose').addEventListener('click', function () { verClose('хрестик'); });
+        document.getElementById('hintBtn').addEventListener('click', function () { hintOpen('клік по кнопці "Підказка по графіку"'); });
+        document.getElementById('hintClose').addEventListener('click', function () { hintClose('хрестик'); });
+        hintModal.addEventListener('click', function (e) { if (e.target === hintModal) hintClose('клік поза вікном'); });
+        document.addEventListener('click', function (e) { if (openWins.ver && !verWin.contains(e.target) && e.target !== tbVerBtn && !lgPop.contains(e.target) && !lg2Pop.contains(e.target) && !lg3Pop.contains(e.target) && !lg4Pop.contains(e.target) && !lg5Pop.contains(e.target)) verClose('клік поза вікном'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hintClose('Esc'); verClose('Esc'); } });
+
+        // ---------- верхня панель зникає при прокрутці; рядок над графіком "липкий" ----------
+        var TOPBAR_PIN = true;      // true = верхня панель приклеєна (завжди видима); false = зникає при прокрутці
+        var tbEl = document.getElementById('topbar'), chHead = document.querySelector('.chart-header'), tbHidden = false, chStuck = false;
+        var chTop = TOPBAR_PIN ? 58 : 10;
+        document.documentElement.style.setProperty('--chh-top', chTop + 'px');
+        if (TOPBAR_PIN) { tbEl.classList.add('tb-pinned'); document.getElementById('tbBack').classList.add('on'); setTimeout(function () { ['atmoBtn', 'seasonSel', 'thunderBtn', 'tbVer'].forEach(function (id) { var e = document.getElementById(id), r = e.getBoundingClientRect(), cs = getComputedStyle(e); dbg('topbar', 'маркер: елемент панелі #' + id + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' @(' + Math.round(r.left) + ',' + Math.round(r.top) + '), display=' + cs.display + ', visibility=' + cs.visibility + ', opacity=' + cs.opacity); }); }, 800); dbg('topbar', 'маркер: верхню панель приклеєно (TOPBAR_PIN = true): завжди видима, підкладка без розмиття, липкий рядок графіка нижче на ' + chTop + ' px'); }
+        function onPageScroll() {
+            var y = window.scrollY || document.documentElement.scrollTop || 0, hide = !TOPBAR_PIN && y > 40;
+            if (hide !== tbHidden) {
+                tbHidden = hide; tbEl.classList.toggle('tb-hide', hide);
+                dbg('topbar', 'маркер: верхню панель ' + (hide ? 'сховано' : 'показано') + ' (прокрутка ' + Math.round(y) + ' px)');
+                if (hide) verClose('верхня панель сховалась при прокрутці');
+            }
+            var stuck = chHead.getBoundingClientRect().top <= chTop + 1 && y > 0;
+            if (stuck !== chStuck) {
+                chStuck = stuck; chHead.classList.toggle('stuck', stuck);
+                dbg('sticky', 'маркер: рядок "Підказка / Скинути масштаб" ' + (stuck ? 'прикріплено до верху екрана' : 'відкріплено (на своєму місці)'));
+            }
+        }
+        window.addEventListener('scroll', onPageScroll, { passive: true });
+        onPageScroll();
+
+        // ---------- 29 лютого: кнопки з роками та дані за день ----------
+        var leapSeq = 0, leapActive = null, leapBox = document.getElementById('leapBtns');
+        function leapYears() {
+            var out = [], now = new Date();
+            for (var y = startYear; y <= endYear; y++) { var d = new Date(y, 1, 29); if (d.getMonth() === 1 && d <= now) out.push(y); }
+            return out;
+        }
+        leapYears().forEach(function (y) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'leap-btn'; b.setAttribute('data-y', y); b.textContent = '29 лютого ' + y;
+            b.addEventListener('click', function () { loadLeap(y, 'клік по кнопці ' + y); });
+            leapBox.appendChild(b);
+        });
+        dbg('leap', 'маркер: роки з 29 лютого у діапазоні: ' + leapYears().join(', '));
+        function fmtV(v) { return (v === null || v === undefined) ? '—' : (Math.round(v * 10) / 10).toString().replace('.', ','); }
+        function refreshLeap(reason) {
+            document.getElementById('leapCity').textContent = CITY.name;
+            if (leapActive !== null && openWins.hint) loadLeap(leapActive, reason);
+        }
+        async function loadLeap(year, reason) {
+            var my = ++leapSeq; leapActive = year;
+            Array.prototype.forEach.call(leapBox.children, function (b) { b.classList.toggle('on', b.getAttribute('data-y') === String(year)); });
+            var res = document.getElementById('leapResult'); res.textContent = 'Завантаження...';
+            var date = year + '-02-29';
+            var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + CITY.lat + '&longitude=' + CITY.lon + '&start_date=' + date + '&end_date=' + date + '&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,wind_speed_10m_max&timezone=auto';
+            dbg('leap', 'маркер спрацювання: ' + reason + ' -> ' + url);
+            try {
+                var r = await fetch(url, { mode: 'cors' });
+                if (!r.ok) throw new Error('помилка сервера ' + r.status);
+                var d = await r.json();
+                if (my !== leapSeq) { dbg('leap', 'маркер: застарілу відповідь відкинуто (' + reason + ')'); return; }
+                var dd = d.daily || {};
+                var rows = [['Максимальна температура', 'temperature_2m_max', '°C'], ['Мінімальна температура', 'temperature_2m_min', '°C'], ['Середня температура', 'temperature_2m_mean', '°C'], ['Опади', 'precipitation_sum', 'мм'], ['Максимальна швидкість вітру', 'wind_speed_10m_max', 'км/год']];
+                res.textContent = '';
+                var t = document.createElement('div'); t.className = 'leap-title'; t.textContent = CITY.name + ', 29 лютого ' + year; res.appendChild(t);
+                var g = document.createElement('div'); g.className = 'leap-grid';
+                rows.forEach(function (row) {
+                    var v = dd[row[1]] ? dd[row[1]][0] : null;
+                    var a = document.createElement('span'); a.textContent = row[0];
+                    var b = document.createElement('span'); b.textContent = fmtV(v) + (v === null || v === undefined ? '' : ' ' + row[2]);
+                    g.appendChild(a); g.appendChild(b);
+                });
+                res.appendChild(g);
+                dbg('leap', 'маркер: показано дані за ' + date + ' для ' + CITY.name);
+            } catch (e) {
+                if (my !== leapSeq) return;
+                res.textContent = 'Не вдалося отримати дані: ' + e.message;
+                dbg('leap', 'маркер: помилка завантаження - ' + e.message);
+            }
+        }
+
+        // ---------- v1.6.6: прапор України біля міста ----------
+        var FLAG_WAVE = 2.2;        // сила хвильового погойдування прапора (px); 0 = нерухомий
+        (function () {
+            var fl = document.getElementById('tbFlag'), ft = document.getElementById('ftFlag'), fd = document.getElementById('fdFlag');
+            if (!FLAG_WAVE || REDUCED) { fl.classList.add('static'); dbg('flag', 'маркер: прапор показано нерухомим (' + (REDUCED ? 'системне "зменшити рух"' : 'FLAG_WAVE = 0') + ')'); return; }
+            fd.setAttribute('scale', FLAG_WAVE);
+            setInterval(function () {
+                if (tbHidden) return;
+                var t = performance.now() / 1000;
+                ft.setAttribute('baseFrequency', (0.02 + 0.004 * Math.sin(t * .6)).toFixed(4) + ' ' + (0.06 + 0.012 * Math.cos(t * .45)).toFixed(4));
+            }, 60);
+            dbg('flag', 'маркер: прапор показано з хвильовим погойдуванням ' + FLAG_WAVE + ' px (між піном і назвою міста)');
+        })();
+
+        document.getElementById('footMail').addEventListener('click', function () { dbg('footer', 'маркер: клік по пошті ' + this.getAttribute('href')); });
+        dbg('footer', 'маркер: у підвалі показано рядок з поштою antiruskontrol@ukr.net (mailto)');
+        document.getElementById('tbVer').textContent = 'v' + VERSION;
+        dbg('version', 'маркер: версія сторінки ' + VERSION);
+        initCities();
+        tickClock(); setInterval(tickClock, 1000);
+        locateUser();
+        requestAnimationFrame(loop);
+        if (PENDING_SEARCH) searchCity(PENDING_SEARCH).then(function (ok) { if (!ok) loadWeatherData('резервне завантаження: пошук міста з адреси не дав результату'); });
+        else loadWeatherData('первинне завантаження сторінки');
+    </script>
+<dialog id="honorModal" class="pt-modal" aria-label="Хвилина мовчання">
+    <button type="button" class="pt-x" data-close="honorModal" aria-label="Закрити">✕</button>
+    <video id="honorVideo" playsinline disablepictureinpicture></video>
+</dialog>
+<dialog id="gloryModal" class="pt-modal" aria-label="Слава Героям">
+    <div class="pt-head"><strong>Слава Героям</strong><button type="button" class="pt-x" data-close="gloryModal">✕</button></div>
+    <video id="gloryVideo" playsinline disablepictureinpicture></video>
+</dialog>
+<dialog id="alertModal" class="pt-modal" aria-label="Тривога в Україні">
+    <div class="pt-head"><strong>Тривога в Україні</strong><span><a href="https://alerts.in.ua" target="_blank" rel="noopener">Відкрити на alerts.in.ua ↗</a> <button type="button" class="pt-x" data-close="alertModal">Згорнути</button></span></div>
+    <iframe id="alertFrame" title="Мапа тривог alerts.in.ua" loading="lazy" referrerpolicy="no-referrer"></iframe>
+</dialog>
+<script>
+/*
+ * UAFilter-UI: кнопки футера (Шана Героям / Слава Героям / Тривога в Україні)
+ * Журнал змін (нові записи додаються зверху):
+ * v2.1.15 | 2026-10-13 20:35 | Розробник: Афтіпа Марко Оцтович | вікно версії: невидимий місток між значком і вікном, затримка зникнення 700/500 мс (раніше 120 мс) — тепер можна клікнути пошту; маркери VERSION_POPUP_KEEP/HIDE
+ * v2.1.14 | 2026-10-13 12:00 | Розробник: Афтіпа Марко Оцтович | кнопка «BanderiZZation!» (другий ряд, активне лого banderlogo.png, вікно з описом), усі спливаючі вікна з'являються/зникають 1,2 с, верхнє вікно версії: розробник і пошта; маркери BANDER_*
+ * v2.1.13 | 2026-10-11 16:23 | Розробник: Афтіпа Марко Оцтович | друга позначка версії сторінки у верхньому правому куті шапки (не закріплена), вікно версії у стилі сайту; маркери VERSION_POPUP_* з назвою позначки
+ * v2.1.12 | 2026-10-11 09:32 | Розробник: Афтіпа Марко Оцтович | вікно версії сторінки у стилі сайту замість браузерної підказки title (темне скло ~69%, синьо-жовтий неон, дата 11.10.2026 · 09:32), маркери VERSION_POPUP_*
+ * v2.1.11 | 2026-10-10 23:01 | Розробник: Афтіпа Марко Оцтович | кнопка «Weather in Ukraine» (лого, зелений неон, вікно з описом через 0,75 с, нова вкладка), кнопки ряду по 300 px, колонка на телефонах, маркери WEATHER_*
+ * v2.1.10 | 2026-10-09 00:40 | Розробник: Афтіпа Марко Оцтович | демо-відео грають лише в зоні видимості (IntersectionObserver, маркери DEMO_*)
+ * v2.1.9 | 2026-10-06 11:30 | Розробник: Афтіпа Марко Оцтович | фон-прапор у 3 рази повільніше (FLAG_SPEED), верхні 20% переходять у фон сайту (маска-градієнт), прибрано верхню межу футера
+ * v2.1.8 | 2026-10-06 10:57 | Розробник: Афтіпа Марко Оцтович | бейдж і вікно «Що нового» повернуто до v2.0 (версія розширення, скасовано частину v2.1.7); у футері додано напис версії сторінки
+ * v2.1.7 | 2026-10-06 10:34 | Розробник: Афтіпа Марко Оцтович | версія сайту v2.1: бейдж, вікно «Що нового» (статичне й динамічне), перевірка бейджа в JS
+ * v2.1.6 | 2026-10-06 10:25 | Розробник: Афтіпа Марко Оцтович | «Слава Героям»: плеєр без керування (без паузи/перемотки), заблоковано меню правої кнопки на обох відео
+ * v2.1.5 | 2026-10-06 10:20 | Розробник: Афтіпа Марко Оцтович | додано шапку файлу та журнал змін
+ * v2.1.4 | 2026-10-06 10:15 | Розробник: Афтіпа Марко Оцтович | прибрано тестову заставку «Хвилина мовчання»; при помилці відео вікно закривається
+ * v2.1.3 | 2026-10-06 08:35 | Розробник: Афтіпа Марко Оцтович | діагностика помилок відео: код MediaError + адреса
+ * v2.1.2 | 2026-10-06 07:23 | Розробник: Афтіпа Марко Оцтович | вікно «Слава Героям» на всю сторінку + автозакриття
+ * v2.1.1 | 2026-10-06 05:36 | Розробник: Афтіпа Марко Оцтович | прибрано метроном
+ * v2.1.0 | 2026-10-06 05:22 | Розробник: Афтіпа Марко Оцтович | перша версія: кнопки, три вікна, приглушення оточення
+ */
+(() => {
+  'use strict';
+  const CFG = {
+    HONOR_SRC: 'https://antiruskontrol.github.io/antirus-control/media/minute-silence.mp4',
+    GLORY_SRC: 'https://antiruskontrol.github.io/antirus-control/media/slava-heroyam.mp4',
+    ALERTS_SRC: 'https://alerts.in.ua/',
+    DUCK_LEVEL: 0.33,          // рівень оточення під час ролика (1 = без приглушення)
+    DUCK_MS: 800,              // тривалість плавного приглушення/повернення
+    FLAG_SPEED: 1 / 3          // швидкість фону-прапора: 1/3 = у 3 рази повільніше (1 = звичайна)
+  };
+  const $ = id => document.getElementById(id);
+  const dbg = (marker, text) => console.log('[UAFilter-UI] маркер: ' + marker + ' → ' + text);
+  const ERR = {1: 'перервано', 2: 'мережа', 3: 'помилка декодування (кодек/файл пошкоджено)', 4: 'формат не підтримується або файл не знайдено'};
+  const vErr = v => { const e = v.error; return 'код ' + (e ? e.code + ' — ' + (ERR[e.code] || '?') : '?') + (e && e.message ? ' | ' + e.message : '') + ' | адреса: ' + v.currentSrc; };
+
+  // ---- демо-відео: грає лише в зоні видимості (економія трафіку, краще LCP)
+  const demoVideos = document.querySelectorAll('.uafilter-video-card video');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      const v = en.target, name = v.getAttribute('src');
+      if (en.isIntersecting) {
+        v.play().then(() => dbg('DEMO_PLAY:' + name, 'відео у зоні видимості — відтворюється'))
+                .catch(e => dbg('DEMO_PLAY_REJECT:' + name, e.name + ' — автоплей заблоковано браузером'));
+      } else { v.pause(); dbg('DEMO_PAUSE:' + name, 'відео поза екраном — пауза'); }
+    }), { threshold: 0.25 });
+    demoVideos.forEach(v => io.observe(v));
+    dbg('DEMO_OBSERVER_ON', 'спостерігач запущено, відео: ' + demoVideos.length);
+  } else {
+    demoVideos.forEach(v => v.play().catch(() => {}));
+    dbg('DEMO_OBSERVER_OFF', 'IntersectionObserver недоступний — відео запущено одразу');
+  }
+
+  // ---- приглушення оточення (masterGain із вашого звукового блоку)
+  function rampMaster(to, marker) {
+    try {
+      if (typeof masterGain === 'undefined' || !masterGain || !audioCtx) {
+        dbg(marker, 'оточення не запущене (masterGain відсутній) — приглушення пропущено');
+        return;
+      }
+      const g = masterGain.gain, t = audioCtx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(to, t + CFG.DUCK_MS / 1000);
+      dbg(marker, 'masterGain → ' + to);
+    } catch (e) { dbg(marker + '_ERR', e.message); }
+  }
+  // затримка 60 мс: глобальний клік може саме вмикати атмосферу (turnSoundOn)
+  const duck = why => setTimeout(() => { if (typeof isEnabled !== 'undefined' && isEnabled) rampMaster(CFG.DUCK_LEVEL, 'DUCK_ON:' + why); else dbg('DUCK_SKIP:' + why, 'атмосфера вимкнена'); }, 60);
+  const unduck = why => rampMaster((typeof isEnabled !== 'undefined' && isEnabled) ? 1 : 0, 'DUCK_OFF:' + why);
+
+  // ---- фонове відео прапора: уповільнення
+  const flagBg = document.querySelector('.footer-bg');
+  if (flagBg) {
+    const slow = why => { flagBg.defaultPlaybackRate = CFG.FLAG_SPEED; flagBg.playbackRate = CFG.FLAG_SPEED; dbg('FLAG_SPEED:' + why, 'швидкість фону-прапора ×' + CFG.FLAG_SPEED.toFixed(2)); };
+    flagBg.addEventListener('loadedmetadata', () => slow('loadedmetadata'));
+    if (flagBg.readyState >= 1) slow('already-loaded');
+  }
+
+  // ---- спільне керування вікнами
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).close()));
+  ['gloryModal', 'alertModal'].forEach(id => $(id)?.addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); }));
+
+  // ---- 1. Шана Героям
+  const honor = $('honorModal'), hv = $('honorVideo');
+  $('honorBtn').addEventListener('click', () => {
+    dbg('HONOR_CLICK', 'клік по «Шана Героям»');
+    hv.hidden = false;
+    honor.showModal(); duck('honor');
+    hv.src = CFG.HONOR_SRC; hv.currentTime = 0;
+    hv.play().catch(e => dbg('HONOR_PLAY_REJECT', e.name));
+  });
+  hv.addEventListener('ended', () => { dbg('HONOR_ENDED', 'ролик завершено — закриваємо вікно'); honor.close(); });
+  hv.addEventListener('error', () => { if (!(honor.open && hv.getAttribute('src'))) return; dbg('HONOR_VIDEO_ERROR', vErr(hv) + ' — вікно закрито'); honor.close(); });
+  honor.addEventListener('close', () => {
+    hv.pause(); hv.removeAttribute('src'); hv.load();
+    unduck('honor');
+    dbg('HONOR_CLOSE', 'вікно закрито, сайт без змін');
+  });
+
+  // ---- 2. Слава Героям
+  const glory = $('gloryModal'), gv = $('gloryVideo');
+  [hv, gv].forEach(v => v.addEventListener('contextmenu', e => { e.preventDefault(); dbg('VIDEO_CONTEXTMENU_BLOCKED', 'меню правої кнопки заблоковано — через нього вмикається керування відео'); }));
+  $('gloryBtn').addEventListener('click', () => {
+    dbg('GLORY_CLICK', 'клік по «Слава Героям»');
+    glory.showModal(); duck('glory');
+    gv.src = CFG.GLORY_SRC;
+    gv.play().catch(e => dbg('GLORY_PLAY_REJECT', e.name));
+  });
+  gv.addEventListener('error', () => { if (glory.open && gv.getAttribute('src')) dbg('GLORY_VIDEO_ERROR', vErr(gv)); });
+  gv.addEventListener('ended', () => { dbg('GLORY_ENDED', 'відео завершено — згортаємо вікно'); glory.close(); });
+  glory.addEventListener('close', () => { gv.pause(); gv.removeAttribute('src'); gv.load(); unduck('glory'); dbg('GLORY_CLOSE', 'вікно закрито'); });
+
+  // ---- 3. Тривога в Україні
+  const alertM = $('alertModal'), frame = $('alertFrame');
+  $('alertBtn').addEventListener('click', () => {
+    dbg('ALERT_CLICK', 'клік по «Тривога в Україні»');
+    if (!frame.getAttribute('src')) { frame.src = CFG.ALERTS_SRC; dbg('ALERT_IFRAME_LOAD', CFG.ALERTS_SRC); }
+    alertM.showModal();
+  });
+  alertM.addEventListener('close', () => dbg('ALERT_CLOSE', 'вікно згорнуто, сторінка не змінювалась'));
+  document.querySelectorAll('.hero-btns-top .hero-honor').forEach(b => b.addEventListener('click', () => honorBtn?.click()));
+  document.querySelectorAll('.hero-btns-top .hero-glory').forEach(b => b.addEventListener('click', () => gloryBtn?.click()));
+  document.querySelectorAll('.hero-btns-top .hero-alert').forEach(b => b.addEventListener('click', () => alertBtn?.click()));
+})();
+</script>
+</body>
+</html>

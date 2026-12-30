@@ -80,7 +80,7 @@
     (SCREEN_RAIN_OPACITY) і сніг (сніжинки, що хитаються) з прозорістю 20% (SCREEN_SNOW_OPACITY); прозорість
     масштабується з інтенсивністю опадів (максимум = задане значення). Легке полотно (SCREEN_FX_SCALE = 0,5,
     SCREEN_FX_FPS = 30), не перехоплює клацань, вимикається при "зменшити рух" й без опадів.
- 3. У вікні версії поряд з номером версії - дата й час редакції (BUILD_STAMP), нижче розробник, Kyiv Ukraine 2026
+ 3. У вікні версії поряд з номером версії - дата й час редакції (BUILD_STAMP), нижче розробник, Kyiv Ukraine 2027
     і пошта antiruskontrol@ukr.net.
  4. Запит погоди доповнено параметром precipitation; діагностика perf показує й час ефектів екрана.
  5. Дебаг-принти: "env" (погода користувача), "audio" (рішення про кожен шар і причина), "fx", "perf".
@@ -136,7 +136,7 @@
  7. Назва файлу: index_v1.6.5_2026-10-10.html.
 
 Зміни 1.6.4 відносно 1.6.3 (кнопка-лого "Antirus-Control" у вікні версії):
- 1. Під блоком "Версія / Розробник / Kyiv Ukraine 2026" додано кнопку-лого (логотип "АНТІРУС" вбудовано у файл
+ 1. Під блоком "Версія / Розробник / Kyiv Ukraine 2027" додано кнопку-лого (логотип "АНТІРУС" вбудовано у файл
     як data-URI, білий фон прибрано). Кнопка без фону, рамки, тіні й квадратного контуру фокуса.
  2. При наведенні (і при фокусі з клавіатури) навколо лого загоряється ЗЕЛЕНИЙ неоновий восьмикутник (пульсує).
  3. Через 1,5 с після наведення (або одразу по кліку/дотику) відкривається вікно в нашому стилі: заголовок
@@ -150,7 +150,7 @@
  1. Новий розділ "Фічі" перед "Налаштування": лаконічний опис логіки віджета (віджет і аватарка показують
     погоду в місті користувача; при виборі іншого міста віджет показує його погоду й реальне положення
     сонця/місяця, а аватарка біля курсора й далі показує місто користувача).
- 2. Після рядка версії додано підпис: "Розробник: Афтіпа Марко Оцтович" та "Kyiv Ukraine 2026".
+ 2. Після рядка версії додано підпис: "Розробник: Афтіпа Марко Оцтович" та "Kyiv Ukraine 2027".
  3. Дебаг-принт при відкритті вікна версії: маркер, що розділ "Фічі" і підпис показано.
  4. Назва файлу: index_v1.6.3_2026-10-09.html.
 
@@ -259,7 +259,7 @@
 
 Зміни 1.4.0 відносно 1.3.0:
  1. Верхня панель: дата/час/місто користувача, кнопка "Атмосфера" (звук + фон), версія; контент опущено нижче.
- 2. Футер: підпис розробника та "Kyiv Ukraine 2026".
+ 2. Футер: підпис розробника та "Kyiv Ukraine 2027".
  3. Аватарка біля курсора: погода в місті КОРИСТУВАЧА (геолокація; запасний варіант - Київ).
  4. Власний динамічний віджет погоди для ОБРАНОГО міста (сонце/місяць, хмари, дощ, сніг, гроза з блискавками).
  5. Звуки через Web Audio для всіх сезонів (дощ, вітер, грім у стерео, птахи, цвіркуни) + вибір сезону й кнопка тестового грому.
@@ -309,12 +309,17 @@
         h1 { color:#60a5fa; text-align:center; margin:0 0 24px; font-size:24px; }
         .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:24px; border-bottom:1px solid #374151; padding-bottom:24px; margin-bottom:24px; }
         label.control-title { display:block; font-size:14px; font-weight:500; margin-bottom:8px; color:#d1d5db; }
-        .grid-years { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-        .year-item { display:flex; align-items:center; gap:8px; background:#1f2937; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:14px; user-select:none; border:1px solid #374151; transition:all .2s ease; }
-        .year-item:hover { background:#374151; border-color:var(--neon); box-shadow:var(--neon-glow); }
-        .year-item.highlighted { background:#374151; border-color:var(--year-color,#3b82f6); box-shadow:0 0 10px var(--year-color,#3b82f6); transform:scale(1.03); }
-        .year-item.dimmed { opacity:.35; }
-        .year-checkbox { appearance:none; -webkit-appearance:none; width:16px; height:16px; background:#0b0f19; border:1.5px solid #4b5563; border-radius:4px; outline:none; cursor:pointer; position:relative; transition:all .2s ease-in-out; }
+        .years-bar { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+        .grid-years { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+        .grid-years .year-item { padding: 4px 8px; font-size: 12.5px; gap: 5px; background: rgba(31, 41, 55, 0.85); }
+        .grid-years .year-checkbox { width: 14px; height: 14px; }
+        .grid-years .year-checkbox:checked::after { left: 3.5px; top: 0.5px; width: 3.5px; height: 7px; }
+        .year-item { display:flex; align-items:center; gap:8px; background:#1f2937; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:14px; user-select:none; border:1px solid #374151; opacity:0.58; transition:opacity .65s cubic-bezier(.22,1,.36,1), background-color .65s ease, border-color .65s ease, box-shadow .65s ease, transform .65s cubic-bezier(.22,1,.36,1); }
+        .year-item:has(.year-checkbox:checked) { opacity:0.92; border-color:rgba(156,163,175,.45); }
+        .year-item:hover { opacity:1; background:#374151; border-color:var(--neon); box-shadow:var(--neon-glow); }
+        .year-item.highlighted { opacity:1; background:#374151; border-color:var(--year-color,#3b82f6); box-shadow:0 0 12px var(--year-color,#3b82f6); transform:scale(1.04); }
+        .year-item.dimmed { opacity:.22; }
+        .year-checkbox { appearance:none; -webkit-appearance:none; width:16px; height:16px; background:#0b0f19; border:1.5px solid #4b5563; border-radius:4px; outline:none; cursor:pointer; position:relative; transition:all .65s cubic-bezier(.22,1,.36,1); }
         .year-checkbox:checked { background:#000; border-color:var(--year-color,#3b82f6); box-shadow:0 0 8px var(--year-color,#3b82f6); }
         .year-checkbox:checked::after { content:''; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid var(--year-color,#3b82f6); border-width:0 2px 2px 0; transform:rotate(45deg); }
 
@@ -360,7 +365,7 @@
         .chart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:12px; }
         .reset-zoom-btn { background:#374151; color:#9ca3af; border:1px solid #4b5563; padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; transition:box-shadow .2s, border-color .2s, color .2s; }
         .reset-zoom-btn:hover { color:#fff; }
-                .chart-wrapper { position:relative; z-index:5; width:100%; height:min(480px, calc(100vh - 132px)); min-height:260px; background:rgba(3,7,18,.6); border:1px solid #374151; border-radius:8px 8px 0 0; padding:16px; box-sizing:border-box; overflow:hidden; cursor:grab; user-select:none; }
+                .chart-wrapper { position:relative; z-index:5; width:100%; height:min(510px, calc(100vh - 115px)); min-height:280px; background:rgba(3,7,18,.6); border:1px solid #374151; border-radius:8px 8px 0 0; padding:52px 16px 16px; box-sizing:border-box; overflow:hidden; cursor:grab; user-select:none; }
         .chart-wrapper.panning { cursor:grabbing; }
         .scrollbar-container { position:sticky; bottom:2px; z-index:40; width:100%; height:16px; background:#111827; border:1px solid #374151; border-top:none; border-radius:0 0 8px 8px; overflow:hidden; cursor:pointer; touch-action:none; box-shadow:0 4px 14px rgba(0,0,0,.75); }
         .scrollbar-thumb { position:absolute; height:100%; width:100%; background:#3b82f6; border-radius:4px; cursor:grab; opacity:.55; transition:opacity .2s, box-shadow .2s; touch-action:none; }
@@ -375,7 +380,7 @@
         #topbar.tb-hide > * { pointer-events:none; }
         #topbar #tbVer { justify-self:end; background:transparent; border-color:transparent; color:rgba(243,244,246,.62); padding:0 10px; backdrop-filter:none; }
         #topbar #tbVer:hover, #topbar #tbVer:focus-visible, #topbar #tbVer.on { color:#fdba74; border-color:var(--orange); box-shadow:var(--orange-glow); background:rgba(249,115,22,.08); outline:none; }
-        .chart-header { position:sticky; top:var(--chh-top, 10px); z-index:40; padding:8px 10px; margin:-8px -10px 8px; border:1px solid transparent; border-radius:8px; transition:background .25s, border-color .25s; }
+        .chart-header { position:sticky; top:var(--chh-top, 10px); z-index:40; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 12px; margin:0 0 -44px; border:1px solid transparent; border-radius:8px 8px 0 0; transition:background .25s, border-color .25s; }
         .chart-header.stuck { background:rgba(17,24,39,.72); border-color:rgba(75,85,99,.55); backdrop-filter:blur(6px); }
         .hint-btn { color:hsl(268,54%,72%); }
 
@@ -483,7 +488,7 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
   "name": "Weather in Ukraine — Погода по всій Україні",
   "alternateName": "Погода в Україні",
   "url": "https://github.io",
-  "description": "Інтерактивний погодний сервіс для всіх міст України: порівняння температури, вітру та опадів за 2018–2026 роки, живий погодний віджет зі звуками природи.",
+  "description": "Інтерактивний погодний сервіс для всіх міст України: порівняння температури, вітру та опадів за 2018–2027 роки, живий погодний віджет зі звуками природи.",
   "applicationCategory": "WeatherApplication",
   "operatingSystem": "All",
   "browserRequirements": "Requires JavaScript. HTML5.",
@@ -563,7 +568,7 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
                 <li>Масштаб - колесом миші; прокрутка - затисканням графіка або повзунком унизу.</li>
                 <li>Кнопка «Скинути масштаб» повертає початковий вигляд.</li>
             </ul>
-            <p class="ww-ver">Версія <span id="verWinVer"></span><br>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2026<br><a id="verMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></p>
+            <p class="ww-ver">Версія <span id="verWinVer"></span><br>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2027<br><a id="verMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></p>
         </div>
         <div class="ww-foot">
             <div class="ww-foot-h">Наші проєкти</div>
@@ -686,10 +691,6 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
 
         <div class="controls">
             <div>
-                <label class="control-title">Оберіть роки для порівняння</label>
-                <div class="grid-years" id="yearsContainer"></div>
-            </div>
-            <div>
                 <label class="control-title" for="citySelect">Оберіть місто</label>
                 <select id="citySelect"></select>
                 <input type="text" id="citySearch" placeholder="Немає у списку? Введіть назву й натисніть Enter" autocomplete="off">
@@ -711,7 +712,10 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
         </div>
 
         <div class="chart-header">
-            <button type="button" id="hintBtn" class="reset-zoom-btn hint-btn">💡 Підказка по графіку</button>
+            <button type="button" id="hintBtn" class="reset-zoom-btn hint-btn">💡 Підказка</button>
+            <div class="years-bar" title="Оберіть роки для порівняння">
+                <div class="grid-years" id="yearsContainer"></div>
+            </div>
             <button type="button" id="resetZoomBtn" class="reset-zoom-btn">🔍 Скинути масштаб</button>
         </div>
 
@@ -729,12 +733,12 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
     <button type="button" id="honorBtn" class="hero-btn hero-honor">Шана Героям</button>
     <button type="button" id="gloryBtn" class="hero-btn hero-glory">Слава Героям</button>
     <button type="button" id="alertBtn" class="hero-btn hero-alert">Тривога в Україні</button>
-</div>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2026<br><a id="footMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></footer>
+</div>Розробник: Афтіпа Марко Оцтович<br>Kyiv Ukraine 2027<br><a id="footMail" href="mailto:antiruskontrol@ukr.net">antiruskontrol@ukr.net</a></footer>
     <div id="avatar"><canvas id="avCanvas"></canvas><span id="avLabel"></span></div>
 
     <script>
         var CITY = { name: 'Київ', lat: '50.4501', lon: '30.5234' };
-        var VERSION = '1.8.0'; var BUILD_STAMP = '16.10.2026, 13:33';   // дата й час редакції (оновлюється в кожній збірці) // оновлювати разом із шапкою файлу
+        var VERSION = '1.8.8'; var BUILD_STAMP = '30.12.2026, 16:40';   // дата й час редакції (оновлюється в кожній збірці) // оновлювати разом із шапкою файлу
         var DEBUG = true;
         function dbg(marker, info) { if (DEBUG) console.log('[WeatherScope][' + marker + ']', info === undefined ? '' : info); }
 
@@ -881,14 +885,15 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
             'rgb(20, 184, 166)',   // 2023 - бірюзовий
             'rgb(34, 197, 94)',    // 2024 - зелений
             'rgb(245, 158, 11)',   // 2025 - помаранчевий
-            'rgb(255, 255, 255)'   // 2026 - білий
+            'rgb(255, 255, 255)',  // 2026 - білий
+            'rgb(56, 189, 248)'    // 2027 - блакитний неон
         ];
 
         // rgb(r, g, b) -> rgba(r, g, b, a)
         function withAlpha(rgb, a) { return rgb.replace('rgb(', 'rgba(').replace(')', ', ' + a + ')'); }
 
         var yearsContainer = document.getElementById('yearsContainer');
-        var startYear = 2018, endYear = 2026;
+        var startYear = 2018, endYear = 2027;
         for (var year = startYear, ci = 0; year <= endYear; year++, ci++) {
             var label = document.createElement('label');
             label.className = 'year-item';
@@ -1049,7 +1054,7 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
                     var endDate = currentYear + '-12-31';
                     if (currentYear >= today.getFullYear()) endDate = (todayStr < endDate) ? todayStr : endDate;
 
-                    var isCur = currentYear === today.getFullYear(), archEnd = endDate, ft = [], fv = [], fDate = null, fIdx = null, times = [], vals = [];
+                    var isCur = currentYear >= today.getFullYear(), archEnd = endDate, ft = [], fv = [], fDate = null, fIdx = null, times = [], vals = [];
                     if (isCur) {
                         var fu = 'https://api.open-meteo.com/v1/forecast?latitude=' + CITY.lat + '&longitude=' + CITY.lon + '&daily=' + selectedMetric + '&past_days=8&forecast_days=1&timezone=auto';
                         dbg('fetch', 'маркер: поточний рік, останні дні з прогнозного API: ' + fu);
@@ -1087,9 +1092,95 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
                 if (weatherChart) weatherChart.destroy();
 
                 var ctx = document.getElementById('weatherChart').getContext('2d');
+                var ttTarget = { x: null, y: null, sideX: 'right', sideY: 'top' };
+                if (Chart.Tooltip && Chart.Tooltip.positioners) {
+                    Chart.Tooltip.positioners.freeSpace = function(items, eventPosition) {
+                        if (!items || !items.length) return false;
+                        var area = this.chart.chartArea;
+                        var w = this.width || 170;
+                        var h = this.height || 100;
+
+                        var sumY = 0, cnt = 0;
+                        for (var i = 0; i < items.length; i++) {
+                            var el = items[i].element;
+                            if (el && !isNaN(el.y)) { sumY += el.y; cnt++; }
+                        }
+                        var avgY = cnt ? (sumY / cnt) : eventPosition.y;
+                        var curX = items[0].element ? items[0].element.x : eventPosition.x;
+
+                        // Гістерезис (перемикаємо кут тільки при впевненому переході за 62% зони, щоб не смикалось)
+                        var normX = (curX - area.left) / Math.max(1, area.right - area.left);
+                        var normY = (avgY - area.top) / Math.max(1, area.bottom - area.top);
+
+                        if (ttTarget.sideX === 'right' && normX > 0.62) ttTarget.sideX = 'left';
+                        else if (ttTarget.sideX === 'left' && normX < 0.38) ttTarget.sideX = 'right';
+
+                        if (ttTarget.sideY === 'top' && normY < 0.38) ttTarget.sideY = 'bottom';
+                        else if (ttTarget.sideY === 'bottom' && normY > 0.62) ttTarget.sideY = 'top';
+
+                        var tx = (ttTarget.sideX === 'right') ? (area.right - w - 18) : (area.left + 18);
+                        var ty = (ttTarget.sideY === 'top') ? (area.top + 16) : (area.bottom - h - 16);
+
+                        ttTarget.x = Math.max(area.left + 8, Math.min(area.right - w - 8, tx));
+                        ttTarget.y = Math.max(area.top + 8, Math.min(area.bottom - h - 8, ty));
+                        return { x: ttTarget.x, y: ttTarget.y };
+                    };
+                }
+
+                var tooltipSpringPlugin = {
+                    id: 'tooltipSpring',
+                    beforeTooltipDraw: function(chart) {
+                        var tt = chart.tooltip;
+                        if (!tt || !tt.opacity || ttTarget.x === null) {
+                            if (tt) tt._phys = null;
+                            return;
+                        }
+                        var now = performance.now();
+                        if (!tt._phys) {
+                            tt._phys = { x: ttTarget.x, y: ttTarget.y, vx: 0, vy: 0, lastT: now };
+                        }
+                        var dt = Math.min(0.05, Math.max(0.004, (now - tt._phys.lastT) / 1000));
+                        tt._phys.lastT = now;
+
+                        // Надкритичне демпфування ("густий кисіль": велика в'язкість, м'яке тяжіння, обмеження пікової швидкості)
+                        var mass = 4.5;
+                        var stiffness = 24;
+                        var damping = 22;
+
+                        var dx = ttTarget.x - tt._phys.x;
+                        var dy = ttTarget.y - tt._phys.y;
+
+                        var ax = (stiffness * dx - damping * tt._phys.vx) / mass;
+                        var ay = (stiffness * dy - damping * tt._phys.vy) / mass;
+
+                        tt._phys.vx += ax * dt;
+                        tt._phys.vy += ay * dt;
+
+                        // Обмежуємо максимальну швидкість (пікселів/сек), щоб прибрати різкий ривок на старті
+                        var maxSpeed = 320;
+                        var speed = Math.hypot(tt._phys.vx, tt._phys.vy);
+                        if (speed > maxSpeed) {
+                            tt._phys.vx = (tt._phys.vx / speed) * maxSpeed;
+                            tt._phys.vy = (tt._phys.vy / speed) * maxSpeed;
+                        }
+
+                        tt._phys.x += tt._phys.vx * dt;
+                        tt._phys.y += tt._phys.vy * dt;
+
+                        tt.x = tt._phys.x;
+                        tt.y = tt._phys.y;
+
+                        if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3 ||
+                            Math.abs(tt._phys.vx) > 0.4 || Math.abs(tt._phys.vy) > 0.4) {
+                            requestAnimationFrame(function() { if (chart && chart.ctx) chart.draw(); });
+                        }
+                    }
+                };
+
                 weatherChart = new Chart(ctx, {
                     type: chartType,
                     data: { labels: labelsX, datasets: datasets },
+                    plugins: [tooltipSpringPlugin],
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
@@ -1114,10 +1205,10 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
                                 }
                             },
                             tooltip: {
-                                enabled: true, mode: 'nearest', intersect: false,
+                                enabled: true, mode: 'nearest', intersect: false, position: 'freeSpace', caretSize: 0,
                                 backgroundColor: 'rgba(17, 24, 39, 0.95)', borderColor: '#4b5563', borderWidth: 1,
                                 padding: 12, boxPadding: 6, usePointStyle: true, caretPadding: 12, caretSize: 8,
-                                animation: { duration: 100 },
+                                animation: { duration: 0 },
                                 callbacks: {
                                     title: function(items) { return items.length > 0 ? items[0].label : ''; },
                                     afterBody: function(items) {
