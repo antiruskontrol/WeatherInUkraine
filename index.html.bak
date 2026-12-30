@@ -314,11 +314,12 @@
         .grid-years .year-item { padding: 4px 8px; font-size: 12.5px; gap: 5px; background: rgba(31, 41, 55, 0.85); }
         .grid-years .year-checkbox { width: 14px; height: 14px; }
         .grid-years .year-checkbox:checked::after { left: 3.5px; top: 0.5px; width: 3.5px; height: 7px; }
-        .year-item { display:flex; align-items:center; gap:8px; background:#1f2937; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:14px; user-select:none; border:1px solid #374151; transition:all .2s ease; }
-        .year-item:hover { background:#374151; border-color:var(--neon); box-shadow:var(--neon-glow); }
-        .year-item.highlighted { background:#374151; border-color:var(--year-color,#3b82f6); box-shadow:0 0 10px var(--year-color,#3b82f6); transform:scale(1.03); }
-        .year-item.dimmed { opacity:.35; }
-        .year-checkbox { appearance:none; -webkit-appearance:none; width:16px; height:16px; background:#0b0f19; border:1.5px solid #4b5563; border-radius:4px; outline:none; cursor:pointer; position:relative; transition:all .2s ease-in-out; }
+        .year-item { display:flex; align-items:center; gap:8px; background:#1f2937; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:14px; user-select:none; border:1px solid #374151; opacity:0.58; transition:opacity .65s cubic-bezier(.22,1,.36,1), background-color .65s ease, border-color .65s ease, box-shadow .65s ease, transform .65s cubic-bezier(.22,1,.36,1); }
+        .year-item:has(.year-checkbox:checked) { opacity:0.92; border-color:rgba(156,163,175,.45); }
+        .year-item:hover { opacity:1; background:#374151; border-color:var(--neon); box-shadow:var(--neon-glow); }
+        .year-item.highlighted { opacity:1; background:#374151; border-color:var(--year-color,#3b82f6); box-shadow:0 0 12px var(--year-color,#3b82f6); transform:scale(1.04); }
+        .year-item.dimmed { opacity:.22; }
+        .year-checkbox { appearance:none; -webkit-appearance:none; width:16px; height:16px; background:#0b0f19; border:1.5px solid #4b5563; border-radius:4px; outline:none; cursor:pointer; position:relative; transition:all .65s cubic-bezier(.22,1,.36,1); }
         .year-checkbox:checked { background:#000; border-color:var(--year-color,#3b82f6); box-shadow:0 0 8px var(--year-color,#3b82f6); }
         .year-checkbox:checked::after { content:''; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid var(--year-color,#3b82f6); border-width:0 2px 2px 0; transform:rotate(45deg); }
 
@@ -737,7 +738,7 @@ dialog.pt-modal::backdrop{background:rgba(0,0,0,.78)}
 
     <script>
         var CITY = { name: 'Київ', lat: '50.4501', lon: '30.5234' };
-        var VERSION = '1.8.7'; var BUILD_STAMP = '30.12.2026, 16:35';   // дата й час редакції (оновлюється в кожній збірці) // оновлювати разом із шапкою файлу
+        var VERSION = '1.8.8'; var BUILD_STAMP = '30.12.2026, 16:40';   // дата й час редакції (оновлюється в кожній збірці) // оновлювати разом із шапкою файлу
         var DEBUG = true;
         function dbg(marker, info) { if (DEBUG) console.log('[WeatherScope][' + marker + ']', info === undefined ? '' : info); }
 
